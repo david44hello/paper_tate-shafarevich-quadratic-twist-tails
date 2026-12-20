@@ -1,0 +1,2 @@
+de3d824b2f69a18f258b08a0e83255f1ddd85b910057b8f87eb8d4718b5e9b43  SHA256SUMS
+b4194db3dcb17b3af516ff3a00ba62041dfea2786527be1bcd7fd77531ae985d  tate_shafarevich_quadratic_twist_tails_v1.pdf
