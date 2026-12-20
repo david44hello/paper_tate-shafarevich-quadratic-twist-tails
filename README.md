@@ -1,0 +1,21 @@
+# Tate-Shafarevich Groups Break the Quadratic Law in Extreme Elliptic Curve Twists
+
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** `v1` (First version: December 20, 2026 UTC; Lean formalization forthcoming; polished version of paper forthcoming)  
+**Preprint:** [Zenodo (`v1`): 10.5281/zenodo.25437589](https://doi.org/10.5281/zenodo.25437589) · [Latest version (Zenodo): 10.5281/zenodo.25437588](https://doi.org/10.5281/zenodo.25437588)  
+**GitHub release tag:** `v1`
+
+[Read the v1 paper](paper/tate_shafarevich_quadratic_twist_tails_v1.pdf) · [v1 LaTeX source](paper/tate_shafarevich_quadratic_twist_tails_v1.tex)
+
+## Summary
+
+Fix an elliptic curve E/ℚ. Over all rank-zero quadratic twists E_d of fundamental discriminant 0 < |d| ≤ X, without coprimality restrictions, we determine up to constant factors all mixed nonnegative real moments (including every positive fractional power) of the central L-value L(E_d, 1) and the normalized Tate–Shafarevich order #Sha(E_d/ℚ)/√|d|. For every convex combination of their logarithms, we also prove matching two-sided upper-tail bounds on the number of twists exceeding a threshold from one predicted standard deviation up to any fixed multiple of log log X above the predicted center, retaining the inverse-deviation prefactor throughout. While the large-deviation rate for log L(E_d, 1) is quadratic, the rate for log(#Sha(E_d/ℚ)/√|d|) is strictly nonquadratic because of local Tamagawa factors governed by the splitting of the two-torsion polynomial. These estimates are two-sided up to constant factors; exact leading constants, a complete distribution law, and rank-one twists remain open. The proof uses the recently announced Riemann hypothesis for rational elliptic curves and the rank-zero Birch and Swinnerton-Dyer formula, comparing unweighted and central-value-weighted counts on bounded intervals of prime sums via a backwards block-by-block localized transfer lemma.
+
+## Files
+
+- `paper/tate_shafarevich_quadratic_twist_tails_v1.pdf` — Version v1 preprint (12 pages, US Letter)
+- `paper/tate_shafarevich_quadratic_twist_tails_v1.tex` — Standalone LaTeX source (`amsart`) for version v1
+
+## Rights
+
+All rights reserved.

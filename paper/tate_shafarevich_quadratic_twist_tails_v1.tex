@@ -1,0 +1,530 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xurl}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Tate-Shafarevich Groups Break the Quadratic Law in Extreme Elliptic Curve Twists},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Shord}{\operatorname{Sha}}
+\newcommand{\prm}{\mathcal P}
+\newcommand{\tmg}{\mathcal D}
+\newcommand{\win}{\mathcal S}
+\newcommand{\wt}{\mathcal W}
+\newcommand{\indep}{\mathbb E}
+\newcommand{\indc}{\mathbf 1}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+
+\title[Tate--Shafarevich Tails in Elliptic Curve Twists]{Tate--Shafarevich Groups Break the Quadratic Law in Extreme Elliptic Curve Twists}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G05, 11G40; Secondary 11M41, 11N37}
+\keywords{elliptic curves, quadratic twists, central $L$-values, Tate--Shafarevich group, moments of $L$-functions, large deviations, Tamagawa numbers}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25437589}{First version: December 20, 2026}.\footnotemark[1]\quad This version: December 20, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Fix an elliptic curve $E/\mathbb{Q}$. Over all rank-zero quadratic twists $E_d$ of fundamental discriminant $0 < |d| \le X$, without coprimality restrictions, we determine up to constant factors all mixed nonnegative real moments (including every positive fractional power) of the central $L$-value $L(E_d,1)$ and the normalized Tate--Shafarevich order $\#\Shord(E_d/\mathbb{Q})/\sqrt{|d|}$. For every convex combination of their logarithms, we also prove matching two-sided upper-tail bounds on the number of twists exceeding a threshold from one predicted standard deviation up to any fixed multiple of $\log\log X$ above the predicted center, retaining the inverse-deviation prefactor throughout. While the large-deviation rate for $\log L(E_d,1)$ is quadratic, the rate for $\log(\#\Shord(E_d/\mathbb{Q})/\sqrt{|d|})$ is strictly nonquadratic because of local Tamagawa factors governed by the splitting of the two-torsion polynomial. These estimates are two-sided up to constant factors; exact leading constants, a complete distribution law, and rank-one twists remain open. The proof uses the recently announced Riemann hypothesis for rational elliptic curves and the rank-zero Birch and Swinnerton-Dyer formula, comparing unweighted and central-value-weighted counts on bounded intervals of prime sums via a backwards block-by-block localized transfer lemma.\footnotemark[2]\textsuperscript{,}\footnotemark[3]
+\end{abstract}
+\footnotetext[1]{Public chronology (all times UTC): 2026-12-20, 03:58 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25437589}{doi:10.5281/zenodo.25437589} (latest version at \href{https://doi.org/10.5281/zenodo.25437588}{doi:10.5281/zenodo.25437588});\\ GitHub (tag \texttt{v1}): \url{https://github.com/david44hello/paper_tate-shafarevich-quadratic-twist-tails/tree/v1}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\footnotetext[3]{Polished version of paper forthcoming.}
+
+\section{Statement and approach}
+
+Let $E/\mathbb Q$ be an elliptic curve. Choose a model $y^2=f(x)$ with $f$ a monic integral cubic. For $c=1,2,4$ let $\delta_c$ be the proportion of elements of the Galois group of its splitting field fixing exactly $c-1$ roots. By Chebotarev these are also the corresponding prime densities. Write $\mathcal R_E(X)$ for the signed fundamental discriminants $d$ with $0<|d|\le X$ such that the quadratic twist $E_d$ has rank zero. For these twists put
+\[
+  L_d=L(E_d,1),\qquad S_d=\frac{\#\Shord(E_d/\mathbb Q)}{\sqrt{|d|}},
+  \qquad H=\log\log X .
+\]
+Here $1$ is the center in arithmetic normalization. The inputs recalled below give $L_d>0$ and finiteness of the group. All logarithms are natural.
+
+\begin{theorem}[Mixed moments]\label{thm:mom}
+For any fixed $a,b\ge0$ with $k=a+b>0$ and all sufficiently large $X\ge X_0(E,a,b)$,
+\[
+  \sum_{d\in\mathcal R_E(X)}L_d^a S_d^b
+  \asymp_{E,a,b} X(\log X)^{k(k-1)/2+\sum_c\delta_c(c^{-b}-1)} .
+\]
+\end{theorem}
+
+Thus at a fixed total power the exponent depends on the power of the group order. For instance, if $E$ has full rational two-torsion, the correction to the exponent is $4^{-b}-1$. The theorem concerns orders of magnitude. It leaves the leading constants open.
+
+We give the distribution estimate for the entire interpolation
+\[
+  Y_\lambda(d)=(1-\lambda)\log L_d+\lambda\log S_d,\qquad
+  \Psi_\lambda(u)=\frac{u(u-1)}2+\sum_c\delta_c(c^{-\lambda u}-1),
+  \qquad 0\le\lambda\le1 .
+\]
+In particular $\mu_\lambda=\Psi_\lambda'(0)=-1/2-\lambda\sum_c\delta_c\log c$ and
+$\sigma_\lambda^2=\Psi_\lambda''(0)=1+\lambda^2\sum_c\delta_c(\log c)^2$.
+We call $\mu_\lambda H$ and $\sigma_\lambda\sqrt H$ the predicted center and standard deviation. No assumption on the lower tail is made.
+
+\begin{theorem}[Upper tails]\label{thm:tails}
+Fix $\lambda\in[0,1]$ and $A>0$. Uniformly for $X\ge X_0(E,\lambda,A)$ and
+$\sigma_\lambda\sqrt H\le V\le AH$, let $u$ be the unique positive solution of
+$\Psi_\lambda'(u)=\mu_\lambda+V/H$. Then
+\[
+ \#\{d\in\mathcal R_E(X):Y_\lambda(d)\ge\mu_\lambda H+V\}
+ \asymp_{E,\lambda,A}
+ \frac{X}{1+u\sqrt H}
+ \exp\!\left(H\big[\Psi_\lambda(u)-u\Psi_\lambda'(u)\big]\right).
+\]
+\end{theorem}
+Indeed $\Psi_\lambda''\ge1$, so $u\le A$ and $u\asymp V/H$. For $\lambda=0$ the exponential factor is exactly $\exp(-V^2/(2H))$. For $\lambda>0$ the third derivative of $\Psi_\lambda$ is strictly negative since $\delta_4>0$. The centered exponent therefore agrees to second order with the Gaussian one but has a different large-deviation rate. In particular a Gaussian estimate need not be sharp all the way to $V=AH$.
+
+\subsection{Relation to earlier results}
+Radziwi\l\l{} and Soundararajan \cite{RS15} obtained upper bounds of the predicted order for powers between zero and one, and upper bounds on distributions including the effect of the Tamagawa numbers. Their two twisted averages are our short polynomial inputs. Gao and Zhao \cite[Theorem~1.1]{GZlow} proved lower bounds for powers at least one in a level-one family of modular twists. Li \cite[Theorem~1.1]{LiSecond} obtained a second moment asymptotic for level-one modular twists. Creighton \cite[Theorem 1.2]{Cre26} obtained the upper estimate with a Gaussian tail prefactor for the central value on progressions, at deviations $V\sim\alpha H$ with $0<\alpha<1/2$. Here we use the recently announced elliptic-curve Riemann hypothesis. The two-sided bounds include both the central and the arithmetic distributions, and extend from $\sqrt H$ to every fixed positive multiple of $H$.
+
+\subsection{Two weights on a short interval}
+The arithmetic formula gives $\log S_d=\log L_d-D(d)+O_E(1)$ where $D$ is a sum over primes dividing $d$. The Riemann hypothesis bounds $\log L_d$ above by a smoothed prime sum $P$ plus a constant at a fixed power cutoff. Put $S=P-\lambda D$ with $D$ also truncated there. The two weights
+\[
+                   e^{uS},\qquad L_d e^{uS-P}
+\]
+restricted to twists passing the block tests at the final cutoff have comparable masses on a sufficiently wide fixed interval about $H\Psi_\lambda'(u)$. The pointwise upper estimate bounds their ratio. Hence $L_de^{-P}$ is bounded below on a positive fraction of the first mass there. This recovers a lower bound for the upper-tail count without a twisted second moment or a lower bound on individual nonzero central values.
+
+The main issue is resolution. The mass of a fixed interval is of order $1/\sqrt H$ relative to the tilted mass. A fixed relative error in a characteristic function may swamp this quantity. We use short nonnegative polynomial weights and replace the Fourier factors one block at a time, from the largest primes backwards. Integration by parts leaves a localized test on the earlier blocks. An induction preserves the $1/\sqrt H$ factor even in the presence of extra polynomial weights on the later primes. We use a multiscale stopping argument in the spirit of Harper \cite{HarperSharp} for the upper bounds.
+\section{Arithmetic and the short polynomial inputs}\label{sec:arithmetic}
+
+We spell out which recent theorems we use. The rank equality \cite[Theorem~1.1]{OAI386BSD} implies that a twist has rank zero precisely when $L_d\ne0$. By \cite[Theorem~1.1]{OAI386Sha}, its Tate--Shafarevich group is finite. The Kummer exact sequence for the full $q$-power Selmer group therefore gives corank zero at every prime $q$ in rank zero. The low-corank theorem \cite[Theorem~1.1, (1.2)]{OAI002BSD} now gives
+\begin{equation}\label{ar:exact-bsd}
+ S_d=\frac{L_d\,\# E_d(\mathbb Q)_{\rm tors}^2}
+              {\sqrt{|d|}\,\Omega(E_d)\prod_p c_p(E_d)} .
+\end{equation}
+Here the period is the integral of the absolute minimal differential over the entire real locus, and $c_p(E_d)$ are the Tamagawa numbers. In particular $L_d\ge0$, with zero outside rank zero. A nonzero central value requires positive root number.
+
+\subsection{Local factors and progressions}
+Use an integral short model $f(x)=x^3+A_E x+B_E$, and fix a finite set $B$ of primes containing the divisors of $6N\operatorname{disc}(f)$, where $N$ is the conductor. For $p\notin B$ put
+\[
+ a_p=(p+1-\# E(\mathbb F_p))/\sqrt p,\quad
+ c_p=1+\#\{x\in\mathbb F_p:f(x)=0\},\qquad
+ D(d)=\sum_{\substack{p\mid d\\p\notin B}}\log c_p.
+\]
+On the rank-zero set,
+\begin{equation}\label{ar:log-Sd}
+                    \log S_d=\log L_d-D(d)+O_E(1).
+\end{equation}
+Indeed the torsion is uniformly bounded, since each torsion subgroup embeds in that of $E$ over a quadratic extension. At each of two distinct fixed good primes the prime-to-residue-characteristic torsion injects into the reduction over a field of degree at most two, giving a uniform bound. The model $y^2=x^3+d^2A_E x+d^3B_E$ has discriminant valuation $0$ or $6$ outside $B$, hence is minimal there. For $p\notin B$ dividing $d$ it has type $I_0^*$, with Tamagawa number one plus the number of roots of the reduced auxiliary cubic in Tate's algorithm \cite[Theorem~4.1, Case~3 and Table~4, type $I_0$ and $v(d)=1$]{LocalData}. Scaling by the unit $d/p$ identifies these roots with those of $f$ modulo $p$. This is also the calculation in \cite[\S5]{RS15}. For $p\in B$ there are only finitely many local square classes, so the local factors are bounded. The displayed model's differential gives a period which is $|d|^{-1/2}$ times a constant depending only on the sign, by $x=|d|X_1$, $y=|d|^{3/2}Y_1$, which gives $Y_1^2=X_1^3+A_E X_1+\operatorname{sgn}(d)B_E$. Its rescaling to a minimal differential is bounded above and below: it is supported on $B$ and the displayed discriminant has bounded valuation there, since $v_2(d)\le3$ and $v_p(d)\le1$ for odd $p$. This proves \eqref{ar:log-Sd}.
+
+For upper bounds write $d=d_0d'$ by separating the prime discriminants supported on $B$ from the others. Thus $d_0$ ranges over a fixed finite set, $d'$ is a fundamental discriminant prime to $B$, and $E_d=(E_{d_0})_{d'}$ up to isomorphism. The new curve has good reduction outside $B$ and the same two-torsion representation, since negation acts trivially there. Thus its densities $\delta_c$ and its factors $c_p$ outside $B$ are unchanged. The additional fixed factor in the normalization $\sqrt{|d|}$ has bounded logarithm. For each new curve we may enlarge the family for upper bounds by dropping the restrictions on $d'$ at primes in $B$ away from twice its conductor. For lower bounds we use a single progression for the original curve.
+
+Relabel the resulting fixed curve and conductor as $E,N$, keeping the exceptional set $B$ (the short model of $E_{d_0}$ has discriminant multiplied by $d_0^6$, supported on $B$, and the Tamagawa sum outside $B$ agrees with $D(d)$ up to $O_E(1)$). Put $N_0=\operatorname{lcm}(8,N)$. Consider a sign $\kappa$ and a unit $a\bmod N_0$ with $a\equiv1\bmod 4$ such that the squarefree integers
+\[
+                 \mathcal E(\kappa,a)=\{d:\ \kappa d>0,\ d\equiv a\bmod N_0,\
+                                    d\text{ squarefree}\}
+\]
+have positive root number. Indeed $\varepsilon(E_d)=\varepsilon(E)\chi_d(-N)$ for $(d,2N)=1$, where $\chi_d$ is the quadratic character of discriminant $d$. These progressions cover the coprime positive-sign family. Taking $a=1$ and $\kappa=\varepsilon(E)$ always gives an admissible pair since $\chi_d(N)=1$ then. Its positive density also follows from the ordinary counting estimate below.
+
+\subsection{Prime sums}
+We use
+\begin{equation}\label{ar:prime-sums}
+ \sum_{\substack{p\le y\\p\notin B}}\frac{a_p^2}{p}=\log\log y+O_E(1),
+ \qquad
+ \sum_{\substack{p\le y\\p\notin B\\c_p=c}}\frac1p
+       =\delta_c\log\log y+O_E(1).
+\end{equation}
+For the first identity, the local trace of the unitarily normalized symmetric square is $a_p^2-1$. Its $L$-function is holomorphic and nonzero at one by \cite[Definition~1.2 and Theorem~1.3]{OAI386RH}, including the complex multiplication case. Taking logs of the Euler product at $1+1/\log y$ bounds the sum of $(a_p^2-1)p^{-1-1/\log y}$ since the higher powers converge absolutely. Removing the smoothing up to $y$ costs $O(1)$ by $\sum_{p\le y}(\log p)/p\ll\log y$, and the tail costs $O(1)$ by partial summation with $\pi(t)\ll t/\log t$. Apply Mertens' estimate. The second identity follows by partial summation from the effective prime-counting form of the Chebotarev density theorem \cite[Theorem~1.3]{LO77} with error $O_E(y\exp(-c_E\sqrt{\log y}))$ for the fixed splitting field, absorbing any fixed exceptional zero into the constant.
+
+\subsection{The change of measure}
+Fix a nonnegative smooth weight $\Phi$ supported in $[1/2,5/2]$ and equal to one on $[1,2]$. For $r=0,1$ define
+\[
+ \int F\,d\nu_r=\frac1{M_r(X)}
+     \sum_{d\in\mathcal E(\kappa,a)}\Phi(\kappa d/X)L_d^r F(d),
+ \qquad L_d^0=1 .
+\]
+Here $M_r(X)$ is the main term at $n=v=1$ of \cite[Proposition~1]{RS15} for $r=0$, and at $u=v=1$ of \cite[Proposition~2]{RS15} for $r=1$. These are positive constants times $X$. For $r=0$ this follows directly from the squarefree density. For $r=1$ the constant is
+\[
+ \frac{2}{N_0}\int_0^\infty\Phi(t)\,dt
+ \ \cdot L_a(1/2)L(1,\mathrm{sym}^2 E)G(1;1,1)
+\]
+in the analytic normalization of that paper. The fixed local $L_a$ factors are positive since the normalized parameters have modulus at most one and nonreal parameters occur in conjugate pairs, and the symmetric square value is positive by the preceding paragraph and positivity to the right of one. Outside $N_0$ the factors of $G$ are positive and $1+O(p^{-2})$ by \cite[\S10, (35)]{RS15}, and at primes dividing $N_0$ they remove the corresponding symmetric square factors. We use only $v=1$ throughout.
+
+Under $\indep_0$ take independent variables $\xi_p$ for $p\notin B$ with masses $1/(p+1)$ at zero and $p/(2(p+1))$ at each sign. Under $\indep_1$ take them independently with probabilities proportional to their ordinary probabilities times
+\[
+                 F_p(x)=(1-a_px/\sqrt p+x^2/p)^{-1},
+                         \qquad x=0,1,-1 .
+\]
+Write $\xi(n)=\prod_{p\mid n}\xi_p^{v_p(n)}$ for integers prime to $B$.
+
+\begin{proposition}\label{ar:transfer}
+For $n\le X^{1/100}$ prime to $B$ and $r=0,1$,
+\[
+        \int\chi_d(n)\,d\nu_r=\indep_r\xi(n)+O_E(X^{-1/11}).
+\]
+\end{proposition}
+
+\begin{proof}
+For $r=0$ this is \cite[Proposition~1]{RS15}, whose condition $v\sqrt n\le X^{1/2-\epsilon}$ holds since $v=1$ and $n\le X^{1/100}$. The independent average vanishes unless $n$ is a square, in which case it is $\prod_{p\mid n}p/(p+1)$. For $r=1$ apply \cite[Proposition~2]{RS15} with $u=n$. To identify its local factors, put $w=1/p$ and $D_p=(1+w)^2-a_p^2w$. Under the tilted law,
+\[
+ \indep_1\xi_p=\frac{a_p\sqrt w}{1+w+wD_p},\qquad
+ \indep_1\xi_p^2=\frac{1+w}{1+w+wD_p}.
+\]
+These are exactly the ratios of the main terms at a positive odd and a positive even prime exponent to the unrestricted term. Indeed, at $s=0$ in (35) of \cite{RS15}, the unrestricted $G_p$ is $(1-w)^2(1+w+wD_p)$, and the odd and positive even factors are $(1-w)^2$ and $(1-w)(1-w^2)$, respectively. In the odd case the squarefree part of $u$ supplies the additional $a_p\sqrt w$. These formulas depend only on whether the exponent is zero, positive even or odd, and require no division by $a_p$. The ratios multiply. After division by $M_r(X)$ the errors are $O_\epsilon(X^{-1/2+\epsilon}n^{1/2})$ and $O_\epsilon(X^{-1/8+\epsilon}n^{3/8})$, giving the assertion with $\epsilon=1/1000$.
+\end{proof}
+\section{An upper bound on the logarithm}\label{sec:majorant}
+
+Set $w_x(n)=n^{-1/\log x}(1-\log n/\log x)_+$ and
+\[
+ P(x,d)=\sum_{p\le x,\ p\notin B}
+ \left(\frac{a_p\chi_d(p)}{\sqrt p}w_x(p)
+      +\frac{(a_p^2-2)\chi_d(p)^2}{2p}w_x(p^2)\right).
+\]
+
+\begin{proposition}\label{maj:rh}
+For $2\le x\le X$ on the support of $\nu_0$,
+\[
+                 \log L_d\le P(x,d)+C_E\frac{\log X}{\log x}
+\]
+with $\log 0=-\infty$.
+\end{proposition}
+
+\begin{proof}
+Assume $L_d>0$. We include the explicit formula argument to specify the smoothing. Write $L(s)=L(E_d,s+1/2)$ and $Q=\sqrt N|d|/(2\pi)$. The completion $Q^s\Gamma(s+1/2)L(s)$ is entire of order one, with functional equation symmetric about $1/2$. By \cite[Theorem~1.1]{OAI386RH} all its zeros are $\rho=1/2+\mathrm i\gamma$. Write $D_L=-L'/L$. Pairing opposite ordinates in the Hadamard product and using the functional equation gives for real $s>1/2$
+\[
+  D_L(s)=\log Q+(\Gamma'/\Gamma)(s+1/2)
+                -\sum_\rho\frac{s-1/2}{|s-\rho|^2}.
+\]
+There are no real zeros on this ray and $L(s)>0$ there. With $s_0=1/2+1/\log x$, integration gives $\log L_d\le\log L(s_0)+(\log Q)/\log x+O(1)$.
+
+Write $D_L(s)=\sum b(n)n^{-s}$ for $\Re s>1$. Mellin inversion of the logarithmic weight gives
+\begin{align*}
+ \sum_{n\le x} b(n)n^{-s}\log(x/n)
+ &= \frac{1}{2\pi\mathrm i}\int_{(2)}D_L(s+w)x^w\,\frac{dw}{w^2}\\
+ &= D_L(s)\log x+D_L'(s)-\sum_\rho\frac{x^{\rho-s}}{(\rho-s)^2}
+   -\sum_{m\ge0}\frac{x^{-s-1/2-m}}{(s+1/2+m)^2}.
+\end{align*}
+For clarity, at fixed $d,s$ the displayed Hadamard identity at $2+\mathrm i T$ in real part gives $O_d(\log(2+|T|))$ zeros in each unit interval of ordinates. Subtracting the logarithmic derivative there from the one in any fixed vertical strip bounds the contributions of zeros beyond distance one in ordinate by $O_{d,\mathrm{strip}}(\log(2+|T|))$, by summing inverse squares. Take horizontal contours at heights tending to infinity at distance $\gg_d 1/\log(2+|T|)$ from the ordinates. The derivative there is $O_{d,\mathrm{strip}}(\log^2(2+|T|))$, sufficient to shift to $\Re(s+w)=-M$ at each positive integer $M$. On that line the functional equation, gamma reflection and the absolutely convergent series at $1+M$ give $O_d(\log(2+M+|\Im w|))$. The remaining integral tends to zero. Zeros are counted with multiplicity.
+
+Integrate from $s_0$ to infinity and divide by $\log x$. The absolute contribution of each completed zero is at most $e^{-1}/(|s_0-\rho|^2\log^2 x)$, and that of all trivial zeros is $O(1)$. The sums converge absolutely after integration. Solving for $\log L(s_0)$ gives the smoothed Dirichlet sum with coefficients $b(n)/\log n$, plus $D_L(s_0)/\log x$ and the integrated zero terms with reversed signs. The negative zero sum in $D_L(s_0)/\log x$ absorbs their completed-zero upper bound. Thus
+\[
+       \log L_d\le \sum_{2\le n\le x}
+        \frac{b(n)w_x(n)}{\sqrt n\log n}+\frac{2\log Q}{\log x}+O(1).
+\]
+Outside $B$ the prime coefficients after division by $\log p$ are $a_p\chi_d(p)$, and the prime-square coefficients after division by $2\log p$ are $(a_p^2-2)\chi_d(p)^2/2$. Higher powers contribute $O(1)$ by the bound of two for the absolute power sums of the normalized roots. The omitted finitely many primes cost $O_E(1)$, proving the proposition.
+\end{proof}
+
+\begin{lemma}\label{maj:rough}
+For every fixed $k>0$ one has $\int L_d^k\,d\nu_0\le \exp(O_{E,k}(H))$.
+\end{lemma}
+\begin{proof}
+The prime part $P'(x,d)$ of $P(x,d)$, omitting prime squares, satisfies for positive integers $h$ with $x^{2h}\le X^{1/100}$
+\[
+ \int P'(x,d)^{2h}\,d\nu_0\le (C h H)^h+O(16^h X^{-1/12}).
+\]
+Indeed the independent centered sum has moment generating function bounded by $\exp(C H t^2)$ at each real $t$, since $\cosh s\le e^{s^2/2}$. The Gaussian tail bound obtained by optimizing $t$ and integration give the stated moment estimate. The transfer error from Proposition~\ref{ar:transfer} is $O(X^{-1/11}(4\sqrt x)^{2h})$.
+
+Taking $x=(\log X)^2$ in Proposition~\ref{maj:rh} gives the pointwise ceiling $C_1\log X/H$ on $\log L_d$ by partial summation with $\pi(y)\ll y/\log y$. For $C_2H\le V\le C_1\log X/H$ take $x=X^{A/V}$ with $A=4\max(1,C_E)$ and $C_2$ sufficiently large. The prime-square sum is at most $H+O(1)$ in absolute value. Hence $\log L_d\ge V$ implies $P'(x,d)\ge V/2$. Take $h=\lfloor V/(200 A)\rfloor$ to obtain
+\[
+ \nu_0\{\log L_d\ge V\}\le (C' H/V)^h+O(X^{-1/15})
+                  \ll e^{-2kV}+X^{-1/15}
+\]
+upon increasing $C_2$ depending on $k,E$. Here $16^h=X^{o(1)}$ uniformly. Integrating against $k e^{kV}$ up to the ceiling, where $e^{kV}\le X^{o(1)}$, proves the result.
+\end{proof}
+\section{Prime blocks and their independent laws}\label{sec:blocks}
+
+Work in a fixed coprime progression with root number $+1$, allowing $L_d=0$ and setting $\log 0=-\infty$. The two positive measures of Section~\ref{sec:arithmetic} satisfy
+\begin{equation}\label{eq:ratio}
+                   d\nu_1=c_* L_d\,d\nu_0
+\end{equation}
+for a constant $c_*>0$ independent of $X$. The independent laws $\indep_r$ for $r=0,1$ replace $\chi_d(p)$ by $\xi_p\in\{0,1,-1\}$ with
+\begin{equation}\label{eq:locmean}
+ \Pr_r(\xi_p=0)=p^{-1}+O(p^{-2}),\qquad
+ \indep_r\xi_p=r a_p/\sqrt p+O(p^{-3/2})
+\end{equation}
+outside the fixed set $B$. By Proposition~\ref{ar:transfer}, for a polynomial $\sum b_n\chi_d(n)$ in these characters with $n\le X^{1/100}$ and $\sum |b_n|\le X^{1/100}$, integration against $\nu_r$ differs from independent expectation by $O(X^{-1/15})$. We call the largest index the length and the sum of absolute coefficients the coefficient norm. Both are submultiplicative. We use the same notation for the polynomials on both spaces.
+
+\subsection{Parameters}
+Fix $K\ge1$, $0\le u\le K$, $0\le\lambda\le1$. Take $\delta>0$ sufficiently small in terms of the fixed data, including $K$, and then $X$ sufficiently large. Put
+\[
+ \theta_i=2^{i-1}H^{-4},\quad x_i=X^{\theta_i},\quad
+ J=\max\{i:\theta_i\le\delta\},\quad
+ m_i=2\lceil\theta_i^{-3/4}/2\rceil,\quad H_j=\log\log x_j.
+\]
+Then $\delta/2<\theta_J\le\delta$, $J=O(\log H)$ and $H-4\log H\le H_j\le H$. Let $x_0=1$ and let $\mathcal B_i$ consist of the primes outside $B$ in $(x_{i-1},x_i]$. For a fixed cutoff $1\le j\le J$, write
+\begin{align*}
+ P_i=P_i^{(j)}&=\sum_{p\in\mathcal B_i}
+ \left(\frac{a_p\chi_d(p)}{\sqrt p}w_{x_j}(p)
+ +\frac{(a_p^2-2)\chi_d(p)^2}{2p}w_{x_j}(p^2)\right),\\
+ D_i&=\sum_{p\in\mathcal B_i}(\log c_p)(1-\chi_d(p)^2),\qquad
+ S_i=P_i-\lambda D_i,\qquad i\le j.
+\end{align*}
+Put $\prm_j=P(x_j,d)=\sum_{i\le j}P_i^{(j)}$, $\tmg_j=\sum_{i\le j}D_i$ and
+$\win_j=\prm_j-\lambda\tmg_j$. By the RH majorant and by counting distinct prime divisors greater than $x_j$,
+\begin{equation}\label{eq:cut}
+ \log L_d\le\prm_j+C/\theta_j,\qquad
+ 0\le D(d)-\tmg_j\le C/\theta_j
+\end{equation}
+on the support of the smoothing. For fixed $j$ set $S^{[n]}=\sum_{i\le n}S_i$ for $n\le j$. In general $S^{[n]}\ne\win_n$ for $n<j$, since their smoothing parameters differ.
+
+Let $T_m(z)=\sum_{h=0}^m z^h/h!$. Even Taylor polynomials are strictly positive on the real line and dominate $e^z$ for $z\le0$. Put
+\[
+ W_i=T_{m_i}((u-r)P_i)\,T_{m_i}(-u\lambda D_i),\quad
+ Z_i=\indep_r W_i,\quad \wt_i=W_i/Z_i,\qquad
+ \wt^{[n]}=\prod_{i\le n}\wt_i .
+\]
+Take a sufficiently large fixed $C_0=C_0(K)$. The Taylor remainder gives $T_m(z)=e^z(1+O(e^{-m}))$ when $|z|\le(K+1)m/C_0$. Thus on $|P_i|,D_i\le m_i/C_0$ the weights $W_i$ approximate $e^{uS_i-rP_i}$ with summable relative errors. For an upper bound on $e^{uS_i}$ by $(1+O(e^{-m_i}))W_i$ at $r=0$, only the restriction on $|P_i|$ is needed.
+
+\begin{lemma}[Independent estimates]\label{lem:independent}
+Uniformly in the above parameters,
+\begin{equation}\label{eq:z}
+ \prod_{i\le n}Z_i\asymp\exp\{H_n\Psi_\lambda(u)\},\qquad 1\le n\le j.
+\end{equation}
+For each fixed $A>0$ the independent expectation of
+$\exp(A(|P_i|+D_i))$, with or without density $\wt_i$, is bounded by a constant for $i>1$ and by $\exp(O_A(H))$ for $i=1$.
+Under the independent law with density $\wt^{[n]}$, the probability of any interval of length one for $S^{[n]}$ is $O(H^{-1/2})$. For a Schwartz function $F$ with smooth compactly supported Fourier transform and fixed $C_1$, uniformly for $|y-H_n\Psi_\lambda'(u)|\le C_1\sqrt H$,
+\begin{align}
+ &\indep_r\big[\wt^{[n]}F(S^{[n]}-y)\big]\notag\\
+ &\quad=\frac{\int_{\mathbb R} F(t)\,dt}
+ {\sqrt{2\pi H\Psi_\lambda''(u)}}
+ \exp\!\left(-\frac{(y-H_n\Psi_\lambda'(u))^2}{2H\Psi_\lambda''(u)}\right)
+ +o(H^{-1/2}).\label{eq:localclt}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For bounded complex $z$, the factor at $p$ in the independent expectation of $\exp(zS_i-rP_i)$ equals
+\begin{align*}
+ 1+\frac1p\bigg\{&
+  r(z-r)a_p^2 w_{x_j}(p)
+ +\frac{z-r}{2}(a_p^2-2)w_{x_j}(p^2)\\
+ &+\frac{(z-r)^2}2 a_p^2 w_{x_j}(p)^2
+ +c_p^{-\lambda z}-1\bigg\}+O(p^{-3/2})
+\end{align*}
+by \eqref{eq:locmean}, with constants depending also on the bound for $z$. The Tamagawa summand is supported at $\xi_p=0$. Replacing the smoothing factors by one costs $O(1)$ in the sum since
+$\sum_{p\le x_j}(\log p)/(p\log x_j)\ll1$. By the prime sums in Section~\ref{sec:arithmetic} the coefficient of $H_n$ from the first three terms is
+$(r-\tfrac12)(z-r)+(z-r)^2/2=z(z-1)/2$ under either law. Consequently
+\[
+ \log\indep_r \exp\left(\sum_{i\le n}(zS_i-rP_i)\right)
+        =H_n\Psi_\lambda(z)+O(1)
+\]
+in a fixed complex neighborhood of $[0,K]$. The finitely many small-prime factors are bounded away from zero there by positivity on the real segment and compactness of the possible coefficients. The error is analytic with bounded first derivative in a smaller neighborhood. On each fixed rectangle $0\le\Re z\le K$, $|\Im z|\le T$, an upper bound for the modulus by $C\exp(H_n\Re\Psi_\lambda(z))$ follows by bounding the small-prime factors directly.
+
+The same expansion with arbitrary bounded real coefficients of $P_i,D_i$ gives the unweighted exponential bounds, since $\sum_{\mathcal B_i}1/p=O(1)$ after the first block. It bounds the real exponential normalizers from below by a positive constant for $i>1$ and by $\exp(-O_K(H))$ in the first block. On the complement of $|P_i|,D_i\le m_i/C_0$, the estimate $|T_m(x)|\le e^{|x|}$ and an exponential moment of sufficiently large fixed order bound the integrated approximation error by $O(e^{-2m_i})$ for $i>1$ and by $\exp(O(H)-2m_1)$ for $i=1$. The relative error on the retained set is $O(e^{-m_i})$. Since $m_1\ge H^3$ and $m_i\gg\delta^{-3/4}2^{3(J-i)/4}$, the product of the ratios of normalizers is bounded above and below. This proves \eqref{eq:z} and the tilted exponential bounds.
+
+For the first block the characteristic function under $\wt_1$ differs from that under the real exponential tilt by $O(e^{-cm_1})$. On any fixed frequency interval the latter has modulus $\ll e^{-H_1\tau^2/2}$ by the expansion and $\cos(\lambda\tau\log c)\le1$. At $\tau=t/\sqrt H$ its value after centering by $H_n\Psi_\lambda'(u)$ is
+$\exp(-\Psi_\lambda''(u)t^2/2)+o(1)$ for bounded $t$, uniformly since $H_n-H_1=O(\log H)$. The remaining blocks have total absolute first moments $O(\log H)$ under their normalized weights; together with the $O(1)$ error in the global log-moment generating function, they shift the mean by $o(\sqrt H)$, so only the first block requires precise treatment. By independence they preserve both the frequency bound and the centered limit. Fourier inversion with $\widehat F(\tau)=\int F(x)e^{-i\tau x}\,dx$, rescaling the frequency by $\sqrt H$, proves \eqref{eq:localclt} by Gaussian domination. The same bound without centering is $O_F(H^{-1/2})$ at every $y$. Take a nonnegative such $F$ majorizing the indicator of $[-1,1]$, for example a suitably dilated and multiplied squared modulus of the inverse Fourier transform of a smooth bump of positive integral.
+\end{proof}
+\section{Transferring estimates on bounded intervals}\label{sec:local}
+
+We keep the smoothing cutoff $j$ fixed, so the first $n$ blocks below use $x_j$ even when $n<j$. The main point is that a bounded relative error in an exponential moment is too large for an interval carrying only $O(H^{-1/2})$ of that moment. We retain an interval estimate on a shorter sum whenever we pay a Taylor error.
+
+\subsection{Polynomial sizes}
+Fix a nonnegative Schwartz function $F$ with smooth Fourier transform supported in $[-T,T]$, $T\ge1$, such that $F\ge1$ on $[-1,1]$. For $|\tau|\le T$ let
+\[
+ B_i(\tau)=T_{m_i}(\mathrm i\tau S_i),\quad
+ R_i=\frac{C^{m_i}(1+S_i^{m_i+2})}{(m_i-2)!},\qquad
+ U_i=C(1+S_i^2)+R_i .
+\]
+Use the submultiplicative norm $\|g\|_*=\sum_{q=0}^2\sup_{[-T,T]}|g^{(q)}|/q!$. Taylor's integral remainder for the imaginary exponential and its first two derivatives gives, with $C$ sufficiently large depending on $T$,
+\begin{equation}\label{eq:rem}
+ \|\exp(\mathrm i\tau S_i)-B_i(\tau)\|_*\le R_i,\qquad \|B_i\|_*\le U_i.
+\end{equation}
+All these estimates are pointwise. Under the independent laws
+\begin{equation}\label{eq:ru}
+ \indep_r[\wt_i R_i]\le e^{-m_i},\qquad
+ \indep_r[\wt_i U_i]\le C_2\quad(i>1),
+\end{equation}
+where the first inequality holds also for $i=1$. Indeed, bound $|S_i|^{m_i+2}$ by $(m_i+2)!A^{-m_i-2}e^{A|S_i|}$, choose $A$ sufficiently large, and use Lemma~\ref{lem:independent}. The extra $\exp(O_A(H))$ at $i=1$ is absorbed by $m_1\ge H^3$. We can likewise arrange
+\begin{equation}\label{eq:badpoly}
+ V_i=(C_0P_i/m_i)^{m_i}+(C_0D_i/m_i)^{m_i},
+ \qquad \indep_r[\wt_i V_i(1+S_i^2)]\le e^{-m_i}
+\end{equation}
+by increasing $A$ to account for $C_0$. These choices precede decreasing $\delta$.
+
+Here are explicit size conventions for the induction. For a fixed sufficiently large $C_3$, each of the block polynomials
+\[
+ \wt_i B_i(\tau),\quad \wt_i,\quad e^{m_i}\wt_i R_i,\quad
+ \wt_i U_i,\quad (1+S_i^2)\wt_i,\quad
+ e^{m_i}(1+S_i^2)\wt_i V_i
+\]
+has both length and coefficient norm at most $X^{C_3m_i\theta_i}$. Indeed $P_i,D_i$ have length at most $x_i^2$ and coefficient norm $O(x_i)$, the total degree in those variables is $O(m_i)$ and the sum of the absolute scalar coefficients is at most $\exp(O(m_i))$, including $Z_i^{-1}$ by Lemma~\ref{lem:independent}. This remains true for $\wt_i V_i$ multiplied by $e^{m_i}$. The costs are summable in the exponents since
+$\sum_{i\le J}\theta_i m_i\ll\delta^{1/4}$. Choose $\delta$ so that
+\[
+ b_n=10^{-3}+C_3\sum_{n<i\le J}\theta_i m_i,\qquad b_0<1/100.
+\]
+A permitted additional factor after block $n$ is a polynomial $Y$ on primes $p>x_n$ outside $B$, nonnegative on all assignments of $0,\pm1$, with $\indep_r Y\le 1$ (under the independent law $\indep_r$ with the same index $r\in\{0,1\}$ as $\nu_r$) and length and coefficient norm at most $X^{b_n}$. Products on disjoint blocks multiply their independent means. The allowance $10^{-3}$ will accommodate one high power at a stopping step.
+
+\begin{lemma}[Localized transfer]\label{lem:local}
+For $1\le n\le j$ and any permitted $Y$,
+\begin{equation}\label{eq:unit}
+ \sup_{y\in\mathbb R}\int_{\{|S^{[n]}-y|\le1\}}
+      \wt^{[n]}Y\,d\nu_r \ll H^{-1/2}.
+\end{equation}
+For each fixed $C_1$, after choosing $\delta$ sufficiently small, there are constants $W\ge1$ and $c>0$ such that for $|y-H_j\Psi_\lambda'(u)|\le C_1\sqrt H$,
+\begin{equation}\label{eq:lowerwindow}
+ \int_{\mathcal G_j\cap\{|\win_j-y|\le W\}}
+       e^{u\win_j-r\prm_j}\,d\nu_r
+       \ge c\,e^{H_j\Psi_\lambda(u)}H^{-1/2},\quad
+ \mathcal G_j=\bigcap_{i\le j}\{|P_i|,D_i\le m_i/C_0\}.
+\end{equation}
+The constants in \eqref{eq:unit} can be held fixed as $\delta$ decreases.
+\end{lemma}
+
+\begin{proof}
+Let $M_n$ be the supremum of the left side of \eqref{eq:unit} multiplied by $\sqrt H$, allowing all permitted $Y$, and put $M_{<n}=\max(1,M_1,\ldots,M_{n-1})$. For the independent model the corresponding quantities are bounded by Lemma~\ref{lem:independent}. Compare the two integrals with the test $F(S^{[n]}-y)$ in place of the indicator. In Fourier inversion replace the exponential factors by $B_i$ in the order $n,n-1,\ldots,1$. The final polynomial integrals differ by $O_F(X^{-1/15})$ by the size conventions and the monomial transfer. At step $i$, integrate in $\tau$ before taking absolute values. By \eqref{eq:rem} and two integrations by parts the error in the test is bounded by
+\begin{equation}\label{eq:prefix}
+ C_F\,\frac{R_i\prod_{h=i+1}^n U_h}{1+|S^{[i-1]}-y|^2},\qquad S^{[0]}=0 .
+\end{equation}
+In fact the remaining phase is exactly $\exp(\mathrm i\tau(S^{[i-1]}-y))$. All derivatives in the integration by parts fall on the compactly supported Fourier transform, the one remainder and the already replaced factors. This is why no derivative of the long initial sum occurs.
+
+Multiply the numerator by $Y\prod_{h=i}^n\wt_h$. After division by $e^{-m_i} C_2^{n-i}$, enlarging $C_2\ge1$ if necessary, this is permitted after block $i-1$ by \eqref{eq:ru} and the definition of $b_{i-1}$. For $i>1$ sum \eqref{eq:unit} at level $i-1$ over translates of a unit interval with the summable weights from \eqref{eq:prefix}. For $i=1$ discard the denominator and apply polynomial transfer to the normalized numerator directly. Thus the absolute difference of the two integrals with test $F$ is at most
+\begin{equation}\label{eq:boot}
+ C_F\left(X^{-1/15}+e^{-m_1} C_2^{n-1}
+   +\frac{1+M_{<n}}{\sqrt H}\sum_{i=2}^n e^{-m_i} C_2^{n-i}\right).
+\end{equation}
+The first two terms are $o(H^{-1/2})$. The sum is bounded by
+$\sum_{a\ge0}C_2^a\exp(-\delta^{-3/4}2^{3a/4})$, which tends to zero with $\delta$. As $F$ dominates the indicator, \eqref{eq:boot} yields $M_n\le C_4+M_{<n}/2$ for small enough $\delta$, proving \eqref{eq:unit} by induction.
+
+For the lower bound take $n=j$ and $Y=1$. The independent integral is bounded below by a fixed positive multiple of $H^{-1/2}$ in the stated range by \eqref{eq:localclt}. The now uniform bound on $M_{<j}$ and a further decrease of $\delta$ make the error in \eqref{eq:boot} smaller than one quarter of this. By \eqref{eq:unit} and rapid decay of $F$, the contribution from $|\win_j-y|>W$ is less than another quarter for sufficiently large fixed $W$.
+
+It remains to remove failures of $\mathcal G_j$. If block $i$ fails then $V_i\ge1$. For $i>1$ use
+\[
+ F(S^{[j]}-y)\ll_F
+ \frac{1+|\sum_{h=i}^j S_h|^2}{1+|S^{[i-1]}-y|^2}
+ \le\frac{2^{j-i+1}\prod_{h=i}^j(1+S_h^2)}{1+|S^{[i-1]}-y|^2}.
+\]
+The numerator multiplied by $V_i\prod_{h=i}^j\wt_h$ has model expectation at most $C_5^{j-i+1}e^{-m_i}$ by \eqref{eq:badpoly}. Normalizing by this bound makes it a permitted trailing polynomial. Hence \eqref{eq:unit} and summation give cost $O(C_5^{j-i+1}e^{-m_i}/\sqrt H)$. For $i=1$ use boundedness of $F$ and ordinary transfer with \eqref{eq:badpoly}, at cost $O(e^{-m_1})$ after normalization. Decrease $\delta$ once more to absorb the sum. On the retained set use the multiplicative Taylor estimates and \eqref{eq:z}. Boundedness of $F$ gives \eqref{eq:lowerwindow}.
+\end{proof}
+\section{From local comparison to the two estimates}\label{sec:finish}
+On a coprime family put $Y=\log L_d-\lambda D(d)$, taking $Y=-\infty$ at a zero. We prove
+\begin{equation}\label{eq:localmom}
+                 \int e^{uY}d\nu_0\asymp e^{H\Psi_\lambda(u)}
+                 \quad(0<u\le K\text{ fixed})
+\end{equation}
+and, uniformly for $c_0/\sqrt H\le u\le K$ with fixed $c_0>0$ and for bounded $q$,
+\begin{equation}\label{eq:localtail}
+ \nu_0\{Y\ge y\}\asymp
+ \frac{\exp(H\Psi_\lambda(u)-uy)}{1+u\sqrt H},
+ \qquad y=H\Psi_\lambda'(u)+q .
+\end{equation}
+Constants may depend on $c_0,K$ and the bound on $q$. We choose $\delta$ small for the comparison with a fixed range of window centers as specified below.
+
+\subsection{Upper estimates and stopping}
+Call a block $i$ exceptional if $|P_i^{(l)}|>m_i/C_0$ for some $i\le l\le J$. For each cutoff $l$ the square terms in the first block total $O(H)$ in absolute value. Its exceptional event thus forces $|P'(x_l,d)|$ restricted to base primes $p\le x_1$ to exceed $m_1/(2C_0)$. The proof of Lemma~\ref{maj:rough} gives the same high moment bound with $x_1$ for the prime range and the bounded weights at $x_l$. Take $h=m_1$, so $x_1^{2h}=X^{O(1/H)}$. Markov's inequality and summation over $l$ give probability $O(J(CH/m_1)^{m_1}+J16^{m_1}X^{-1/12})$. Hence the exceptional first block contributes $O(e^{-cH^2})$ to either upper estimate by Cauchy--Schwarz and Lemma~\ref{maj:rough} with $L_d^{2u}\le 1+L_d^{2K}$. This is negligible uniformly, since the target quantities are bounded below by $e^{-C_K H}$.
+
+If no block fails, take $j=J$. Otherwise let $j+1\ge2$ be the first exceptional block, and sum over witnesses $l$ for this failure. For $i=j+1$ and a single witness, majorize its indicator by
+\[
+  Q_{i,l}=(C_0P_i^{(l)}/m_i)^{2s_i},\qquad
+  s_i=\lfloor\epsilon/\theta_i\rfloor ,
+\]
+where $\epsilon>0$ is a sufficiently small absolute constant and $\delta$ is sufficiently small relative to $\epsilon$. Under the ordinary independent law the linear sum on $\mathcal B_i$ is centered subgaussian with parameter bounded uniformly by $\sum_{\mathcal B_i}4/p=O(1)$, and the entire square contribution is bounded. Consequently
+\[
+ \indep_0 Q_{i,l}\le (C s_i/m_i^2)^{s_i}
+       \le \exp\{-c\epsilon\theta_i^{-1}\log(1/\theta_i)\}=:\rho_i .
+\]
+Indeed the bound on the even moment follows by integrating the subgaussian tail or by the prime-moment estimate of Section~\ref{sec:majorant}. Since the length and coefficient norm of $P_i^{(l)}$ are at most $x_i^2$ and $O(x_i)$, those of $Q_{i,l}/\rho_i$ are at most $X^{10^{-3}}$ on taking, for instance, $\epsilon=10^{-5}$. Here $\log(1/\rho_i)\ll H^4\log H=o(\log X)$. Thus $Q_{i,l}/\rho_i$ is permitted after $j$. In the no-failure case use $Q=1,\rho=1$.
+
+In each case \eqref{eq:cut} gives $Y\le\win_j+C/\theta_j$. On the retained prefix all $P_i^{(j)}$ pass their tests. With $r=0$,
+\[
+    e^{u\win_j}\ll \wt^{[j]}\exp(H_j\Psi_\lambda(u))
+\]
+there, by the one-sided Taylor bound and \eqref{eq:z}. No condition on $D_i$ is needed. The integral of $\wt^{[j]}Q$ is $O(\rho)$ by transfer applied after division by $\rho$. This bounds the contribution to \eqref{eq:localmom} by
+\[
+ C\rho\exp\{H_j\Psi_\lambda(u)+Cu/\theta_j\}.
+\]
+For the tail restrict to $\win_j\ge y-C/\theta_j$. On successive unit intervals to the right of this endpoint extract the factor $e^{-u\win_j}$ and apply \eqref{eq:unit} with $Y$ there replaced by $Q/\rho$. The resulting upper bound is
+\[
+ C\rho\exp\{H_j\Psi_\lambda(u)-uy+Cu/\theta_j\}
+           \frac{1}{\sqrt H(1-e^{-u})}.
+\]
+The last factor is $O_{c_0,K}((1+u\sqrt H)^{-1})$. Since $H_j=H+\log\theta_j$, replacing $H_j$ by $H$ costs at most $\theta_j^{-C_K}$. For each failure the number of possible witnesses is $O(1+\log(1/\theta_i))$. With $\theta_i=2\theta_j$ the factor $\rho_i$ absorbs all these losses, including $e^{CK/\theta_j}$, in a convergent sum over the geometric sequence. For $j=J$, $\theta_J>\delta/2$ and all losses are bounded. This proves both upper bounds.
+
+\subsection{Lower estimates}
+Use $j=J$. Write $T=\win_J$, $P=\prm_J$ and $R=L_de^{-P}$.
+For a window $I=[z-W,z+W]$ with $|z-H_J\Psi_\lambda'(u)|\le C_1\sqrt H$, define
+\[
+ d\eta=\indc_{\mathcal G_J\cap\{T\in I\}}e^{uT}\,d\nu_0,\qquad
+ M=e^{H_J\Psi_\lambda(u)}/\sqrt H .
+\]
+By \eqref{eq:unit}, the good-set Taylor estimate and \eqref{eq:z}, $\int d\eta\le C M$. By \eqref{eq:ratio} and \eqref{eq:lowerwindow} with $r=1$,
+\[
+       \int R\,d\eta
+          = c_*^{-1}\int_{\mathcal G_J\cap\{T\in I\}}
+                      e^{uT-P}\,d\nu_1\ge c M .
+\]
+The bound $R\le e^{2C_{\rm RH}/\delta}$ from \eqref{eq:cut}, where $C_{\rm RH}$ denotes the constant in \eqref{eq:cut}, implies
+$\eta\{R\ge c'\}\ge c''M$ with $c'=c/(2C)$ and $c''=c e^{-2C_{\rm RH}/\delta}/2$, uniformly in the window and $u$. On this subset $Y\ge T-C_6$ for a fixed $C_6$ by the second bound of \eqref{eq:cut}. In particular every twist used in this lower bound has nonzero central value.
+
+For \eqref{eq:localtail} take disjoint windows with centers
+\[
+ z_m=y+C_6+W+1+(2W+1)m,\qquad
+ 0\le m\le\lfloor 1/((2W+1)u)\rfloor .
+\]
+These are within the required range for all large $X$: first fix $C_1=4+2/c_0$, then choose $\delta,W$ and $C_6$. The difference $H-H_J$ is bounded for fixed $\delta$. In each window the selected subset has $Y\ge y$ and $u(T-y)=O(1)$. It contributes $\gg M e^{-uy}$ to the unweighted count. There are $\gg_W 1+1/u$ such windows, giving \eqref{eq:localtail}. For \eqref{eq:localmom} take $\gg_W\sqrt H$ disjoint windows within $\sqrt H$ of $H_J\Psi_\lambda'(u)$. Each contributes $\gg M$ to the moment since $e^{uY}\ge e^{-KC_6}e^{uT}$ there. This proves the lower moment bound.
+
+\subsection{Summation and arithmetic factors}
+For the moment take $u=k=a+b$ and $\lambda=b/k$. For the tails take $\lambda$ as in the statement of Theorem~\ref{thm:tails}. The arithmetic reduction gives
+$Y_\lambda=Y+O_E(1)$ on rank-zero twists, and the remaining twists in the progression have $L_d=0$. Thus a bounded change of threshold suffices, and a bounded factor suffices for moments. The finitely many possible fixed twists in Section~\ref{sec:arithmetic} have the same $\delta_c$. The smoothing is nonnegative, bounded, supported on $[1/2,5/2]$ and one on $[1,2]$. Its unnormalized mass factor for $\nu_0$ is comparable to $X$.
+
+For a lower bound use one coprime progression and smoothing scale $X/3$. For the upper bound cover the finitely many families by dyadic intervals of their own discriminant variable. For scales $X'$ between $\sqrt X$ and $C_E X$, the change from $H$ to $\log\log X'$ is bounded. Thus \eqref{eq:localtail} applies with the same $u$, a possibly smaller $c_0$ and a bounded shift, and the exponential terms in both estimates change by bounded factors. The sum of the scales is $O_E(X)$. Smaller scales (together with the bounded discriminants below the threshold of the theorem, which contribute $O_E(1)$) contribute $O_E(\sqrt X)$ to counts and $\ll_{E,k}\sqrt X(\log X)^{O_{E,k}(1)}$ to the moment by \eqref{eq:localmom} and the bounded arithmetic correction. Both are negligible. This proves Theorems~\ref{thm:mom} and~\ref{thm:tails}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+\bibitem{RS15}
+M.~Radziwi\l\l{} and K.~Soundararajan,
+\emph{Moments and distribution of central $L$-values of quadratic twists of elliptic curves},
+Invent.\ Math.\ \textbf{202} (2015), no.~3, 1029--1068;
+preprint \texttt{arXiv:1403.7067v1} (27 March 2014), Propositions~1 and~2, Section~2, and Section~10.2 (eqs.~(34)--(35)). Available at \url{https://arxiv.org/abs/1403.7067}
+
+\bibitem{OAI002BSD}
+OpenAI,
+\emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank},
+OpenAI Mathematics Preprint (7 October 2026), Theorem~1.1 and eq.~(1.2). Available at \url{https://github.com/openai/math/blob/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026/exact-bsd-low-selmer-corank.pdf}
+
+\bibitem{OAI386BSD}
+OpenAI,
+\emph{On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over $\mathbb{Q}$},
+OpenAI Mathematics Preprint (19 December 2026), Theorem~1.1. Available at \url{https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf}
+
+\bibitem{OAI386Sha}
+OpenAI,
+\emph{Finiteness of Tate--Shafarevich groups of abelian varieties over number fields},
+OpenAI Mathematics Preprint (19 December 2026), Theorem~1.1. Available at \url{https://github.com/openai/math/blob/main/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf}
+
+\bibitem{OAI386RH}
+OpenAI,
+\emph{The Riemann hypothesis for elliptic curves over $\mathbb{Q}$ and their symmetric powers},
+OpenAI Mathematics Preprint (19 December 2026), Definition~1.2, Theorem~1.1, and Theorem~1.3. Available at \url{https://github.com/openai/math/blob/main/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf}
+
+\bibitem{LocalData}
+A.~J.~Barrios, M.~Roy, N.~Sahajpal, D.~Tallana, B.~Tobin and H.~Wiersema,
+\emph{Local data of elliptic curves under quadratic twist}. Available at \url{https://arxiv.org/abs/2501.03209v2}
+
+\bibitem{Cre26}
+N.~Creighton,
+\emph{Upper tail distributions of central $L$-values of quadratic twists of elliptic curves at the variance scale},
+preprint \texttt{arXiv:2507.08640v1} (11 July 2025), Theorem~1.2. Available at \url{https://arxiv.org/abs/2507.08640}
+
+\bibitem{GZlow}
+P.~Gao and L.~Zhao, \emph{Lower bounds for moments of quadratic twists of modular $L$-functions}. Available at \url{https://arxiv.org/abs/2110.02365v3}
+\bibitem{LiSecond}
+X.~Li, \emph{Moments of quadratic twists of modular $L$-functions}. Available at \url{https://arxiv.org/abs/2208.07343v2}
+\bibitem{HarperSharp}
+A.~J.~Harper, \emph{Sharp conditional bounds for moments of the Riemann zeta function}. Available at \url{https://arxiv.org/abs/1305.4618}
+\bibitem{LO77}
+J.~C.~Lagarias and A.~M.~Odlyzko,
+\emph{Effective versions of the Chebotarev density theorem},
+in: \emph{Algebraic Number Fields: $L$-functions and Galois Properties} (Proc.\ Sympos., Univ.\ Durham, 1975),
+Academic Press, London, 1977, pp.~409--464.
+\end{thebibliography}
+\end{document}
