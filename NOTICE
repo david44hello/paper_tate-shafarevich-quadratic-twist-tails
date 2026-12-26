@@ -1,0 +1,7 @@
+Copyright (C) Dave Goel 2026--now.
+
+This repository includes a small definitional adaptation of the continuous-cohomology
+Tate-Shafarevich group `tateShafarevich` for `WeierstrassCurve.Affine` following:
+- Mathlib's `ContinuousCohomology.tateShafarevich` (Edison Xie and David Kurniadi Angdinata,
+  Apache License, Version 2.0)
+- `ShaFiniteness/Comparator.lean` in https://github.com/openai/math (Apache License, Version 2.0)

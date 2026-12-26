@@ -1,0 +1,246 @@
+version: v0.4
+project:
+  name: >-
+    Mixed moments and upper tails for central L-values and Tate-Shafarevich groups of quadratic
+    twists of elliptic curves, given BSD, RH, and twisted-moment inputs
+  description: >-
+    Two compared main theorems on rank-zero quadratic twists E_d of a fixed rational elliptic
+    curve E : y^2 = x^3 + A x + B over fundamental discriminants 0 < |d| <= X, without coprimality
+    restrictions, conditional on explicit typed hypotheses (Paper207CitedInputs E) bundling the
+    cited rank-zero BSD formula, elliptic-curve RH, twisted first-moment asymptotics, prime-sum
+    estimates, and local twist arithmetic, together with five Section 2-3 arithmetic/analytic
+    sub-steps argued in the paper (nonnegativity Lval_twist >= 0, uniform torsion bound,
+    |d|^(-1/2) real-period scaling, shifted symmetric-square Euler-product prime sum, and the
+    unintegrated Hadamard/Mellin explicit formula in Proposition 3.1).
+    (thm_1_1_mixed_moments, Theorem 1.1) For fixed real a, b >= 0 with k = a + b > 0 and all
+    sufficiently large X, the mixed moment sum of L(E_d, 1)^a * (|Sha(E_d/Q)| / sqrt(|d|))^b over
+    rank-zero fundamental discriminants 0 < |d| <= X has matching upper and lower bounds up to
+    constant factors of order X * (log X)^(k(k - 1)/2 + sum_c delta_c (c^(-b) - 1)), where delta_c
+    (c in {1, 2, 4}) are the Galois splitting densities of the two-torsion cubic x^3 + A x + B.
+    (thm_1_2_upper_tails, Theorem 1.2) For fixed lambda in [0, 1] and A > 0, uniformly for
+    sufficiently large X and sigma_lambda * sqrt(H) <= V <= A * H (H = log log X), letting u > 0
+    solve Psi_lambda'(u) = mu_lambda + V / H for Psi_lambda(u) = u(u - 1)/2 + sum_c delta_c
+    (c^(-lambda u) - 1), the number of rank-zero twists with
+    (1 - lambda) log L(E_d, 1) + lambda log(|Sha(E_d/Q)| / sqrt(|d|)) >= mu_lambda * H + V has
+    matching two-sided bounds of order (X / (1 + u * sqrt(H))) * exp(H * (Psi_lambda(u) -
+    u * Psi_lambda'(u))). The proof library also proves all supporting propositions and lemmas of
+    the manuscript (rate-function calculus, Proposition 2.1, Proposition 3.1, Lemma 3.2, Lemma 4.1,
+    and Lemma 5.1) using a backwards block-by-block localized transfer argument and multiscale
+    stopping, with no axiom declarations beyond Lean's three standard axioms.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.NT]
+  msc2020: [11G05, 11G40, 11M41, 11N37]
+sources:
+- title: "Tate-Shafarevich Groups Break the Quadratic Law in Extreme Elliptic Curve Twists"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25437588"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25437588
+  relationship: formalizes
+  note: >-
+    Preprint, December 20, 2026. 10.5281/zenodo.25437588 is the concept DOI for all versions.
+    The formalization follows version 1 (doi:10.5281/zenodo.25437589). The compared declarations
+    state Theorem 1.1 and Theorem 1.2; the library also proves the Section 1 rate-function
+    properties, Propositions 2.1 and 3.1, and Lemmas 3.2, 4.1, and 5.1.
+- title: "Moments and distribution of central L-values of quadratic twists of elliptic curves"
+  authors: [M. Radziwill, K. Soundararajan]
+  id: "arXiv:1403.7067"
+  type: paper
+  location: https://arxiv.org/abs/1403.7067
+  relationship: other
+  note: >-
+    Invent. Math. 202 (2015), no. 3, 1029-1068 (arXiv:1403.7067v1). Propositions 1 and 2 at v = 1
+    and Section 10.2 eqs. (34)-(35) enter through RS15ProgressionInput (and Paper207CitedInputs.rs15),
+    used in prop_2_1_transfer, lem_3_2_rough_moments, lem_5_1_localized_transfer,
+    thm_1_1_mixed_moments, and thm_1_2_upper_tails; Section 3 also supplies the local Satake
+    parameter relation for quadratic twists.
+- title: "Exact Birch-Swinnerton-Dyer Formula from Low Selmer Corank"
+  authors: [OpenAI]
+  id: "https://github.com/openai/math/blob/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026/exact-bsd-low-selmer-corank.pdf"
+  type: paper
+  location: https://github.com/openai/math/blob/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026/exact-bsd-low-selmer-corank.pdf
+  relationship: other
+  note: >-
+    Preprint, October 7, 2026, Theorem 1.1 and eq. (1.2). Supplies the rank-zero leading-term
+    formula RankZeroBSDInput.exact_bsd_rank_zero used in thm_1_1_mixed_moments and
+    thm_1_2_upper_tails.
+- title: "On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over Q"
+  authors: [OpenAI]
+  id: "https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf"
+  type: paper
+  location: https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf
+  relationship: other
+  note: >-
+    Preprint, December 19, 2026, Theorem 1.1. Supplies the rank-zero equivalence
+    RankZeroBSDInput.rank_zero_iff used in thm_1_1_mixed_moments and thm_1_2_upper_tails.
+- title: "Finiteness of Tate-Shafarevich groups of abelian varieties over number fields"
+  authors: [OpenAI]
+  id: "https://github.com/openai/math/blob/main/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf"
+  type: paper
+  location: https://github.com/openai/math/blob/main/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf
+  relationship: other
+  note: >-
+    Preprint, December 19, 2026, Theorem 1.1. Supplies RankZeroBSDInput.sha_finite used in
+    thm_1_1_mixed_moments and thm_1_2_upper_tails.
+- title: "The Riemann hypothesis for elliptic curves over Q and their symmetric powers"
+  authors: [OpenAI]
+  id: "https://github.com/openai/math/blob/main/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf"
+  type: paper
+  location: https://github.com/openai/math/blob/main/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf
+  relationship: other
+  note: >-
+    Preprint, December 19, 2026, Definition 1.2, Theorem 1.1, and Theorem 1.3. Underlies the
+    elliptic-curve RH zero placement in EllipticRHExplicitInput (used in prop_3_1_rh_majorant,
+    lem_3_2_rough_moments, thm_1_1_mixed_moments, and thm_1_2_upper_tails), the symmetric-square
+    Euler-product log bound PrimeSumCitedInput.sym2_euler_log, and the nonvanishing of
+    L(1, sym^2 E) in RS15ProgressionInput.
+- title: "Local data of elliptic curves under quadratic twist"
+  authors: [A. J. Barrios, M. Roy, N. Sahajpal, D. Tallana, B. Tobin, H. Wiersema]
+  id: "arXiv:2501.03209"
+  type: paper
+  location: https://arxiv.org/abs/2501.03209v2
+  relationship: other
+  note: >-
+    Preprint, arXiv:2501.03209v2, Theorem 4.1 Case 3 and Table 4 (type I_0, v(d) = 1). Supplies the
+    good-prime I_0* Tamagawa formula LocalTwistArithmeticInput.tamagawa_local for
+    thm_1_1_mixed_moments and thm_1_2_upper_tails.
+- title: "Effective versions of the Chebotarev density theorem"
+  authors: [J. C. Lagarias, A. M. Odlyzko]
+  type: paper
+  relationship: other
+  note: >-
+    In Algebraic Number Fields: L-functions and Galois Properties (Proc. Sympos., Univ. Durham,
+    1975), Academic Press, London, 1977, pp. 409-464, Theorem 1.3. Enters as
+    PrimeSumCitedInput.chebotarev_effective in lem_3_2_rough_moments, lem_4_1_independent,
+    lem_5_1_localized_transfer, thm_1_1_mixed_moments, and thm_1_2_upper_tails.
+- title: "Moments of the Riemann zeta function"
+  authors: [K. Soundararajan]
+  type: paper
+  relationship: other
+  note: >-
+    Ann. of Math. (2) 170 (2009), no. 2, 981-993, Lemma 1 and Proposition (together with V. Chandee,
+    Q. J. Math. 60 (2009), Lemma 2.1 and Theorem 2.1, and H. Iwaniec and E. Kowalski, Analytic
+    Number Theory, Prop. 5.7 and Theorem 5.12). Supplies the Hadamard identity and unintegrated
+    Mellin explicit formula in EllipticRHExplicitInput.analytic_data.
+- title: "Sharp conditional bounds for moments of the Riemann zeta function"
+  authors: [A. J. Harper]
+  id: "arXiv:1305.4618"
+  type: paper
+  location: https://arxiv.org/abs/1305.4618
+  relationship: background
+  note: >-
+    Background reference for the multiscale stopping argument used in the upper-bound proofs.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+summary:
+  title: >-
+    Mixed moments and upper tails for central L-values and Tate-Shafarevich groups of quadratic
+    twists of elliptic curves, given BSD, RH, and twisted-moment inputs
+  abstract: >-
+    Machine-checked proofs of Theorems 1.1 and 1.2 (and all supporting propositions and lemmas) on
+    rank-zero quadratic twists of a fixed rational elliptic curve, conditional on explicit typed
+    hypotheses for the rank-zero BSD formula, elliptic-curve RH explicit formula, twisted first
+    moments, prime-sum asymptotics, and local twist arithmetic. Up to constant factors, all mixed
+    nonnegative real moments of L(E_d, 1) and |Sha(E_d/Q)| / sqrt(|d|) match
+    X * (log X)^(k(k - 1)/2 + sum_c delta_c (c^(-b) - 1)), and upper tails for every convex
+    combination of their logarithms match the nonquadratic large-deviation rate with the inverse
+    deviation prefactor from one standard deviation up to any fixed multiple of log log X.
+status:
+  completeness: complete
+  scope: >-
+    The two compared theorems state Theorem 1.1 (ShaTwistTails.Paper.thm_1_1_mixed_moments) and
+    Theorem 1.2 (ShaTwistTails.Paper.thm_1_2_upper_tails). The library also proves the three
+    Section 1 rate-function statements and all five supporting numbered results (Proposition 2.1,
+    Proposition 3.1, Lemma 3.2, Lemma 4.1, and Lemma 5.1) in ShaTwistTails/Paper/Statements.lean,
+    together with concrete consistency witnesses on y^2 = x^3 - x in
+    ShaTwistTails/ExampleWitness.lean. All external inputs enter as explicit typed hypotheses with
+    no axiom declarations beyond Lean's three standard axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    All external inputs enter as explicit typed hypothesis structures (Paper207CitedInputs and its
+    components RankZeroBSDInput, LocalTwistArithmeticInput, PrimeSumCitedInput,
+    RS15ProgressionInput, and EllipticRHExplicitInput) rather than axiom declarations. In addition
+    to the external literature results cited by the paper (rank-zero BSD formula and finiteness of
+    Sha, local minimal Weierstrass scaling and good-prime I_0* Tamagawa formula, Hasse bound,
+    Mertens/Chebyshev prime estimates, symmetric-square nonvanishing, effective Chebotarev prime
+    counting, Radziwill-Soundararajan twisted first-moment asymptotics and Euler-product formulas,
+    and elliptic-curve RH zero placement), five sub-steps argued in Sections 2-3 of the paper are
+    packaged as explicit fields inside Paper207CitedInputs E rather than proved from scratch in
+    Lean: (1) nonnegativity 0 <= Lval_twist d0 d' for bad-prime twists (hLval_twist_nonneg),
+    (2) the uniform torsion bound #E_d(Q)_tors <= C_tors argued in Section 2.1 via reduction at two
+    good primes (loc.torsion_bound), (3) the |d|^(-1/2) real-period change-of-variables formula
+    Omega(E_d) = u_min(d) Omega_{sgn(d)} / sqrt(|d|) argued in Section 2.1 (loc.period_eq;
+    boundedness of u_min(d) from u_min_dvd_disc is proved in Lean), (4) the shifted
+    symmetric-square Euler-product prime-sum bound at 1 + 1 / log y argued in Section 2.2
+    (primes.sym2_euler_log; the passage to the unsmoothed sum is proved in Lean), and (5) ray
+    positivity of L(s) on s > 1/2, the Hadamard logarithmic-derivative bound, and the
+    contour-shifted unintegrated Mellin explicit formula argued in Section 3
+    (EllipticRHExplicitInput.analytic_data; integration from s_0 to infinity, zero absorption, and
+    prime-power truncation in Proposition 3.1 are proved in Lean). All remaining arguments of the
+    paper (Section 1 rate-function calculus, good-prime Tamagawa factorization with root-count
+    scaling, unsmoothed symmetric-square prime-sum bound, positivity of c_0 and c_1, Proposition
+    2.1, Proposition 3.1 integration and zero absorption, Lemma 3.2 rough moments, Lemma 4.1
+    independent estimates and local CLT, Lemma 5.1 localized transfer, multiscale stopping, and
+    global assembly across all twists without coprimality restrictions) are proved in Lean. Exact
+    leading constants, a complete distribution law, and rank-one twists are left open in the paper
+    itself.
+review:
+  status: machine-checked
+  reviewers: []
+  notes: >-
+    The proofs were checked with Lean 4.35.0, nanoda 0.4.32, and lake comparator.
+related_formalizations:
+- id: "https://github.com/openai/math"
+  relationship: adapts
+  note: >-
+    Follows the continuous-cohomology definition tateShafarevich for WeierstrassCurve.Affine from
+    ShaFiniteness/Comparator.lean (Apache-2.0).
+alignment:
+  namespace: ShaTwistTails.Paper
+  statements:
+  - source: "Theorem 1.1 (Mixed moments)"
+    lean: ShaTwistTails.Paper.thm_1_1_mixed_moments
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Two-sided order-of-magnitude bounds for sum_{d in R_E(X)} L_d^a * S_d^b for fixed a, b >= 0
+      with k = a + b > 0 and all X >= X_0, conditional on Paper207CitedInputs E.
+  - source: "Theorem 1.2 (Upper tails)"
+    lean: ShaTwistTails.Paper.thm_1_2_upper_tails
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Two-sided upper-tail bounds for #{d in R_E(X) : Y_lambda(d) >= mu_lambda * H + V} uniformly
+      for X >= X_0 and sigma_lambda * sqrt(H) <= V <= A * H, conditional on Paper207CitedInputs E.
+acknowledgements: >-
+  Uses Mathlib v4.35.0, including ContinuousCohomology.tateShafarevich, WeierstrassCurve.LSeries,
+  Polynomial.Gal, Int.IsFundamentalDiscr, jacobiSym, and measure-theoretic integration. The
+  continuous-cohomology definition tateShafarevich for WeierstrassCurve.Affine follows Mathlib and
+  https://github.com/openai/math (ShaFiniteness/Comparator.lean, Apache-2.0).
