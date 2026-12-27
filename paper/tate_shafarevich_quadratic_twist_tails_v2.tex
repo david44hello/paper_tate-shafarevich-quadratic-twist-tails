@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xurl}
 \usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{enumitem}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
 
 \hypersetup{
@@ -38,16 +39,21 @@
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25437589}{First version: December 20, 2026}.\footnotemark[1]\quad This version: December 20, 2026.
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25437589}{December 20, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/THZUX.MOCPA}{mathpreprints.org/THZUX.MOCPA}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
 Fix an elliptic curve $E/\mathbb{Q}$. Over all rank-zero quadratic twists $E_d$ of fundamental discriminant $0 < |d| \le X$, without coprimality restrictions, we determine up to constant factors all mixed nonnegative real moments (including every positive fractional power) of the central $L$-value $L(E_d,1)$ and the normalized Tate--Shafarevich order $\#\Shord(E_d/\mathbb{Q})/\sqrt{|d|}$. For every convex combination of their logarithms, we also prove matching two-sided upper-tail bounds on the number of twists exceeding a threshold from one predicted standard deviation up to any fixed multiple of $\log\log X$ above the predicted center, retaining the inverse-deviation prefactor throughout. While the large-deviation rate for $\log L(E_d,1)$ is quadratic, the rate for $\log(\#\Shord(E_d/\mathbb{Q})/\sqrt{|d|})$ is strictly nonquadratic because of local Tamagawa factors governed by the splitting of the two-torsion polynomial. These estimates are two-sided up to constant factors; exact leading constants, a complete distribution law, and rank-one twists remain open. The proof uses the recently announced Riemann hypothesis for rational elliptic curves and the rank-zero Birch and Swinnerton-Dyer formula, comparing unweighted and central-value-weighted counts on bounded intervals of prime sums via a backwards block-by-block localized transfer lemma.\footnotemark[2]\textsuperscript{,}\footnotemark[3]
 \end{abstract}
-\footnotetext[1]{Public chronology (all times UTC): 2026-12-20, 03:58 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25437589}{doi:10.5281/zenodo.25437589} (latest version at \href{https://doi.org/10.5281/zenodo.25437588}{doi:10.5281/zenodo.25437588});\\ GitHub (tag \texttt{v1}): \url{https://github.com/david44hello/paper_tate-shafarevich-quadratic-twist-tails/tree/v1}}
-\footnotetext[2]{Lean formalization forthcoming.}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/THZUX.MOCPA}{mathpreprints.org/THZUX.MOCPA} and \href{https://github.com/david44hello/paper_tate-shafarevich-quadratic-twist-tails/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-20, 03:58 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25437589}{doi:10.5281/zenodo.25437589} (latest \href{https://doi.org/10.5281/zenodo.25437588}{25437588}) \textperiodcentered{} \href{https://github.com/david44hello/paper_tate-shafarevich-quadratic-twist-tails/tree/v1}{GitHub v1}
+\item \textbf{2026-12-27, 09:45 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25680626}{doi:10.5281/zenodo.25680626} (latest \href{https://doi.org/10.5281/zenodo.25437588}{25437588}) \textperiodcentered{} \href{https://github.com/david44hello/paper_tate-shafarevich-quadratic-twist-tails/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright\urlstyle{same}\mathchardef\UrlBigBreakPenalty=10000 Lean source link (when available):\\\url{https://github.com/david44hello/paper_tate-shafarevich-quadratic-twist-tails/tree/main/lean}}
 \footnotetext[3]{Polished version of paper forthcoming.}
+\setcounter{footnote}{3}
 
 \section{Statement and approach}
 
