@@ -1,7 +1,5 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -16,8 +14,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 Constructs an explicit nonnegative function `bumpF : ℝ → ℝ` with:
 - `0 ≤ bumpF x` everywhere and `1 ≤ bumpF x` for `|x| ≤ 1`;
-- Exact Fourier representation `bumpF x = ∫ τ in (-1/2)..(1/2), bumpHat τ * exp(i τ x)` with
-  `bumpHat` supported in `[-1/2, 1/2]`, `C²`, `bumpHat 0 > 0`, and first derivative vanishing at `±1/2`;
+- Fourier representation with prefactor `(2π)⁻¹` and frequencies in `[-1,1]`.
+  The kernel and its first derivative vanish at both endpoints.
 - Two-step integration by parts bound: for any `C²` function `G : ℝ → ℂ` on `[-T, T]` and `C²`
   kernel `h : ℝ → ℂ` vanishing with its first derivative at `±T`,
   `‖∫ τ in (-T)..T, h τ * G τ * exp(i τ x)‖ ≤ C_h * (M₀ + M₁ + M₂) / (1 + x²)`.
@@ -374,7 +372,7 @@ lemma continuous_bumpKernel'' : Continuous bumpKernel'' := by
 noncomputable def bumpF (x : ℝ) : ℝ :=
   8 * ∫ τ in (0 : ℝ)..1, bumpKernel τ * Real.cos (τ * x)
 
-/-- Fourier transform of `bumpF` supported on `[-1, 1]`: `bumpHat τ = 8 π · bumpKernel τ`. -/
+/-- Frequency kernel for the integral over `[-1, 1]`. `bumpHat τ = 8 π · bumpKernel τ`. -/
 noncomputable def bumpHat (τ : ℝ) : ℂ :=
   ((8 * Real.pi * bumpKernel τ : ℝ) : ℂ)
 
@@ -658,7 +656,7 @@ theorem one_le_bumpF_of_abs_le_one {x : ℝ} (hx : |x| ≤ 1) : 1 ≤ bumpF x :=
     linarith
   nlinarith [sq_pos_of_pos hdiff_pos]
 
-/-- Rapid decay `bumpF x ≤ 5000 / (1 + x²)` for all `x : ℝ`. -/
+/-- Integrable quadratic decay bound `bumpF x ≤ 5000 / (1 + x²)` for all `x : ℝ`. -/
 theorem bumpF_le_inv_one_add_sq (x : ℝ) :
     bumpF x ≤ 5000 / (1 + x ^ 2) := by
   have h1x2 : 0 < 1 + x ^ 2 := by positivity

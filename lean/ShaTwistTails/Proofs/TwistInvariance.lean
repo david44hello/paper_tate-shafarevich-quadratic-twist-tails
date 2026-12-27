@@ -1,7 +1,5 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
@@ -766,7 +764,7 @@ theorem twist_ap_sq_eq (E : ShortEllipticCurve) {N : ℕ} {B : Finset ℕ}
 /-- For any `d₀ ∈ badDiscFactors loc.B` (`d₀ ≠ 0`), `E_{d₀}` inherits `PrimeSumCitedInput`
 with the exact same `B` (since `|(E_{d₀}.ap p)| = |E.ap p|`, `(E_{d₀}.ap p)² = (E.ap p)²`,
 `E_{d₀}.cp p = E.cp p`, and `E_{d₀}.galoisDensity c = E.galoisDensity c` outside `B`). -/
-noncomputable def twist_primes_input (E : ShortEllipticCurve) {N : ℕ} (hN : 0 < N) {B : Finset ℕ}
+theorem twist_primes_input (E : ShortEllipticCurve) {N : ℕ} (hN : 0 < N) {B : Finset ℕ}
     (hB_bad : ∀ p : ℕ, p.Prime → p ∣ 6 * N * (4 * E.A ^ 3 + 27 * E.B ^ 2).natAbs → p ∈ B)
     (primes : PrimeSumCitedInput E B)
     {d₀ : ℤ} (hd₀ : d₀ ≠ 0) (hd₀_pf : ∀ p ∈ d₀.natAbs.primeFactors, p ∈ B) :
@@ -780,27 +778,23 @@ noncomputable def twist_primes_input (E : ShortEllipticCurve) {N : ℕ} (hN : 0 
   chebyshev_pi := primes.chebyshev_pi
   mertens_first := primes.mertens_first
   mertens_second := primes.mertens_second
-  sym2_euler_log := by
-    obtain ⟨C_sym, hC, hsym⟩ := primes.sym2_euler_log
-    refine ⟨C_sym, hC, fun y hy => ?_⟩
-    obtain ⟨M₀, hM₀⟩ := hsym y hy
-    refine ⟨M₀, fun M hM => ?_⟩
-    have hcongr :
-        ∑ p ∈ Nat.primesLE M \ B,
-          (((E.twistCurve d₀ hd₀).ap p) ^ 2 - 1) / (p : ℝ) ^ (1 + 1 / Real.log y) =
-        ∑ p ∈ Nat.primesLE M \ B,
-          ((E.ap p) ^ 2 - 1) / (p : ℝ) ^ (1 + 1 / Real.log y) := by
-      apply Finset.sum_congr rfl; intro p hp
-      have hpr := (Nat.mem_primesBelow.mp (Finset.mem_sdiff.mp hp).1).2
-      have hpB := (Finset.mem_sdiff.mp hp).2
-      have hndvd : ¬ p ∣ d₀.natAbs := fun h =>
-        hpB (hd₀_pf p (Nat.mem_primeFactors.mpr ⟨hpr, h, Int.natAbs_ne_zero.mpr hd₀⟩))
-      rw [(twist_ap_sq_eq E hB_bad hN hd₀ hpr hpB hndvd).1]
-    rw [hcongr]; exact hM₀ M hM
-  chebotarev_effective := by
+  sym2_product := by
+    obtain ⟨L, hcont, hne, hprod⟩ := primes.sym2_product
+    refine ⟨L, hcont, hne, fun s hs => ?_⟩
+    apply (hprod s hs).congr
+    intro M
+    apply Finset.prod_congr rfl
+    intro p hp
+    have hpr := (Nat.mem_primesBelow.mp (Finset.mem_sdiff.mp hp).1).2
+    have hpB := (Finset.mem_sdiff.mp hp).2
+    have hndvd : ¬ p ∣ d₀.natAbs := fun h =>
+      hpB (hd₀_pf p (Nat.mem_primeFactors.mpr ⟨hpr, h, Int.natAbs_ne_zero.mpr hd₀⟩))
+    unfold sym2EulerFactorVal
+    rw [(twist_ap_sq_eq E hB_bad hN hd₀ hpr hpB hndvd).1]
+  chebotarev_count := by
     intro c hc
-    obtain ⟨C_ch, hC, hch⟩ := primes.chebotarev_effective c hc
-    refine ⟨C_ch, hC, fun t ht => ?_⟩
+    obtain ⟨C, a, β, hC, ha, hβ, hch⟩ := primes.chebotarev_count c hc
+    refine ⟨C, a, β, hC, ha, hβ, fun t ht => ?_⟩
     rw [twist_galoisDensity_eq E hd₀ c]
     have hfilt : (Nat.primesLE ⌊t⌋₊ \ B).filter (fun p => (E.twistCurve d₀ hd₀).cp p = c) =
         (Nat.primesLE ⌊t⌋₊ \ B).filter (fun p => E.cp p = c) := by

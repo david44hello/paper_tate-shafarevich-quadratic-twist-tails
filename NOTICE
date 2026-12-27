@@ -1,5 +1,14 @@
 Copyright (C) Dave Goel 2026--now.
 
+All rights reserved for new Lean work and documentation. See LICENSE.
+
+Earlier source and documentation under the Apache License 2.0
+  david44hello/paper_tate-shafarevich-quadratic-twist-tails
+  revision 1512060a7962ca21338b54749527332f833d1f9f
+  paths lean/ and README.md as they appear in that revision
+The earlier grant continues for unchanged files and the retained parts of
+modified files. The Apache License is reproduced in licenses/Apache-2.0.txt.
+
 This repository includes a small definitional adaptation of the continuous-cohomology
 Tate-Shafarevich group `tateShafarevich` for `WeierstrassCurve.Affine` following:
 - Mathlib's `ContinuousCohomology.tateShafarevich` (Edison Xie and David Kurniadi Angdinata,

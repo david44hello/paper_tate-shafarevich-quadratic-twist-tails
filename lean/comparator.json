@@ -8,8 +8,8 @@
   ],
   "permitted_axioms": [
     "propext",
-    "Quot.sound",
-    "Classical.choice"
+    "Classical.choice",
+    "Quot.sound"
   ],
   "enable_nanoda": true
 }

@@ -1,10 +1,9 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
+public import ShaTwistTails.Proofs.ExplicitFormula
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
@@ -15,8 +14,8 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Proof of Proposition 3.1 (`maj:rh`)
 
 Derives the smoothed RH upper bound
-`log L_d ≤ P(x, d) + C_E (log X / log x)` for `2 ≤ x ≤ X` and `0 < |d| ≤ 3 X`
-from the Hadamard/Mellin explicit-formula input `EllipticRHExplicitInput`.
+`log L_d ≤ P(x, d) + C_E (log X / log x)` for positive `N`, `2 ≤ x ≤ X` and fundamental
+`d` in `dom` with `0 < |d| ≤ 3 X` and `Lval d > 0`, given `EllipticRHExplicitInput`.
 -/
 
 @[expose] public section
@@ -427,11 +426,12 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
       ∀ d : ℤ, Int.IsFundamentalDiscr d → dom d → (|d| : ℝ) ≤ 3 * X → 0 < Lval d →
       ∀ x : ℝ, 2 ≤ x → x ≤ X →
         Real.log (Lval d) ≤ P_sum E B x d + C_E * (Real.log X / Real.log x) := by
+  obtain ⟨C_Γ, C_M, hCΓ, hCM, hdata⟩ := rh.analytic_data hN
   obtain ⟨C_tail, hC_tail_nonneg, htail⟩ := higher_and_bad_prime_power_bound B
   let C_const : ℝ := 2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| +
-      2 + 2 * rh.C_Γ + rh.C_M + C_tail + 1
+      2 + 2 * C_Γ + C_M + C_tail + 1
   have hC_pos : 0 < C_const := by
-    have h1 := rh.hCΓ; have h2 := rh.hCM
+    have h1 := hCΓ; have h2 := hCM
     have h4 : 0 ≤ |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| := abs_nonneg _
     linarith
   refine ⟨C_const / Real.log 2 + C_const, by positivity, ?_⟩
@@ -445,7 +445,7 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
   have hratio_ge1 : 1 ≤ Real.log X / Real.log x := (one_le_div hlogx_pos).mpr hlogX_ge
   obtain ⟨α, β, logL, D_L, D_L', γ, hnorm, hsat, hlogL_half, hlogL_cont, hlogL_deriv,
     hDL_deriv, hDL'_cont, hlogL_lim, hDL_lim, hγ_sum, hHad_id, hMellin⟩ :=
-    rh.analytic_data d hd hdom hL
+    hdata d hd hdom hL
   let Q : ℝ := Real.sqrt (N : ℝ) * (|d| : ℝ) / (2 * Real.pi)
   let s₀ : ℝ := 1 / 2 + 1 / Real.log x
   have hs0_gt : (1 / 2 : ℝ) < s₀ := by dsimp only [s₀]; linarith [div_pos one_pos hlogx_pos]
@@ -462,7 +462,7 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
   have hbn : ∀ n : ℕ, 1 ≤ n → |b_d n| ≤ 2 * ArithmeticFunction.vonMangoldt n :=
     satakeCoeff_abs_le hnorm
   -- Step 1: Hadamard integration bound via Mean Value Theorem on [1/2, s₀]
-  have hHad_int : Real.log (Lval d) ≤ logL s₀ + (Real.log Q + rh.C_Γ) / Real.log x := by
+  have hHad_int : Real.log (Lval d) ≤ logL s₀ + (Real.log Q + C_Γ) / Real.log x := by
     have hcont_Icc : ContinuousOn logL (Set.Icc (1 / 2 : ℝ) s₀) :=
       hlogL_cont.mono fun s hs => hs.1
     have hderiv_Ioo : ∀ s ∈ Set.Ioo (1 / 2 : ℝ) s₀, HasDerivAt logL (-D_L s) s :=
@@ -470,8 +470,8 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
     obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope logL (fun s => -D_L s)
       hs0_gt hcont_Icc hderiv_Ioo
     have hc_le : c ≤ 1 / 2 + 1 / Real.log 2 := le_trans hc_mem.2.le hs0_le
-    have hDc_le : D_L c ≤ Real.log Q + rh.C_Γ := by
-      have h1 := (abs_le.mp (hHad_id c hc_mem.1 hc_le)).2
+    have hDc_le : D_L c ≤ Real.log Q + C_Γ := by
+      have h1 := hHad_id c hc_mem.1 hc_le
       have hZ_nn : 0 ≤ ∑' k : ℕ, (c - 1 / 2) / ((c - 1 / 2) ^ 2 + (γ k) ^ 2) :=
         tsum_nonneg fun k => div_nonneg (by linarith [hc_mem.1]) (by positivity)
       linarith
@@ -481,9 +481,9 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
     have hmul : logL s₀ - Real.log (Lval d) = -D_L c * (1 / Real.log x) := by
       have h1 := (div_eq_iff hinv_pos.ne').mp hc_eq.symm
       linarith
-    have hbound : -(Real.log Q + rh.C_Γ) * (1 / Real.log x) ≤ -D_L c * (1 / Real.log x) :=
+    have hbound : -(Real.log Q + C_Γ) * (1 / Real.log x) ≤ -D_L c * (1 / Real.log x) :=
       mul_le_mul_of_nonneg_right (by linarith) hinv_pos.le
-    have hdiv_eq : (Real.log Q + rh.C_Γ) * (1 / Real.log x) = (Real.log Q + rh.C_Γ) / Real.log x := by
+    have hdiv_eq : (Real.log Q + C_Γ) * (1 / Real.log x) = (Real.log Q + C_Γ) / Real.log x := by
       ring
     linarith
   -- Step 2: Integrate the unintegrated Mellin explicit formula on [s₀, M] and send M → ∞
@@ -501,7 +501,7 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
   have hMellin_int :
       logL s₀ ≤ (∑ n ∈ Finset.Icc 2 ⌊x⌋₊,
           b_d n * wSmooth x n / (Real.sqrt (n : ℝ) * Real.log (n : ℝ))) +
-        D_L s₀ / Real.log x + (Z_pos + rh.C_M) * Real.exp (-1) / Real.log x := by
+        D_L s₀ / Real.log x + (Z_pos + C_M) * Real.exp (-1) / Real.log x := by
     -- LHS(M) → target as M → ∞, and LHS(M) ≤ (Z_pos + C_M) * exp(-1) / log x for all M ≥ s₀
     let lhs (M : ℝ) : ℝ :=
       (logL s₀ - logL M) - (D_L s₀ - D_L M) / Real.log x -
@@ -557,7 +557,7 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
       have hsub := (h1.sub h2).sub h3
       simpa only [sub_zero] using hsub
     have hbound_M : ∀ᶠ M : ℝ in Filter.atTop,
-        lhs M ≤ (Z_pos + rh.C_M) * Real.exp (-1) / Real.log x := by
+        lhs M ≤ (Z_pos + C_M) * Real.exp (-1) / Real.log x := by
       filter_upwards [Filter.eventually_ge_atTop s₀] with M hMs0
       let F (s : ℝ) : ℝ :=
         (∑ n ∈ Finset.Icc 2 ⌊x⌋₊, b_d n * (n : ℝ) ^ (-s) * Real.log (x / (n : ℝ))) -
@@ -624,24 +624,25 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
           ring
       -- Bound |∫_{s₀}^M F s| ≤ (Z_pos + C_M) * exp(-1)
       have hG_int : IntervalIntegrable
-          (fun s : ℝ => (Z_pos + rh.C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s))
+          (fun s : ℝ => (Z_pos + C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s))
           MeasureTheory.volume s₀ M := by
-        have hcont : Continuous (fun s : ℝ => (Z_pos + rh.C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s)) := by
-          have hfun : (fun s : ℝ => (Z_pos + rh.C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s)) =
-              fun s : ℝ => (Z_pos + rh.C_M) * Real.log x * Real.exp (((1 / 2 : ℝ) - s) * Real.log x) := by
+        have hcont : Continuous (fun s : ℝ => (Z_pos + C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s)) := by
+          have hfun : (fun s : ℝ => (Z_pos + C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s)) =
+              fun s : ℝ => (Z_pos + C_M) * Real.log x * Real.exp (((1 / 2 : ℝ) - s) * Real.log x) := by
             ext s; rw [Real.rpow_def_of_pos hx_pos]; ring_nf
           rw [hfun]; fun_prop
         exact hcont.intervalIntegrable s₀ M
-      have hF_abs_le : |∫ s in s₀..M, F s| ≤ (Z_pos + rh.C_M) * Real.exp (-1) := by
+      have hF_abs_le : |∫ s in s₀..M, F s| ≤ (Z_pos + C_M) * Real.exp (-1) := by
         calc |∫ s in s₀..M, F s|
             = ‖∫ s in s₀..M, F s‖ := (Real.norm_eq_abs _).symm
           _ ≤ ∫ s in s₀..M, ‖F s‖ := intervalIntegral.norm_integral_le_integral_norm hMs0
-          _ ≤ ∫ s in s₀..M, (Z_pos + rh.C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s) := by
-              apply intervalIntegral.integral_mono_on hMs0 hF_cont.norm.intervalIntegrable hG_int
-              intro s hs
+          _ ≤ ∫ s in s₀..M, (Z_pos + C_M) * Real.log x * x ^ ((1 / 2 : ℝ) - s) := by
+              apply intervalIntegral.integral_mono_ae_restrict hMs0 hF_cont.norm.intervalIntegrable hG_int
+              filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Icc,
+                MeasureTheory.Measure.ae_ne _ (1 : ℝ)] with s hs hs1
               have hs_gt : (1 / 2 : ℝ) < s := lt_of_lt_of_le hs0_gt hs.1
               rw [Real.norm_eq_abs]
-              have hmel := hMellin x hx s hs_gt
+              have hmel := hMellin x hx s hs_gt hs1
               have htsum_le : ∑' k : ℕ, 1 / ((s - 1 / 2) ^ 2 + (γ k) ^ 2) ≤ Z_pos * Real.log x := by
                 rw [← hZ_rel]
                 exact (hγ_sum s hs_gt).tsum_le_tsum (fun k => by
@@ -652,36 +653,36 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
               have hxr_nn : 0 ≤ x ^ ((1 / 2 : ℝ) - s) := Real.rpow_nonneg hx_pos.le _
               have hmul_le := mul_le_mul_of_nonneg_left htsum_le hxr_nn
               linarith
-          _ = (Z_pos + rh.C_M) * Real.log x * (x ^ (1 / 2 : ℝ) * ∫ s in s₀..M, x ^ (-s)) := by
+          _ = (Z_pos + C_M) * Real.log x * (x ^ (1 / 2 : ℝ) * ∫ s in s₀..M, x ^ (-s)) := by
               rw [intervalIntegral.integral_const_mul]
               congr 1
               have hrew : (fun s : ℝ => x ^ ((1 / 2 : ℝ) - s)) =
                   fun s : ℝ => x ^ (1 / 2 : ℝ) * x ^ (-s) := by
                 ext s; rw [sub_eq_add_neg, Real.rpow_add hx_pos]
               rw [hrew, intervalIntegral.integral_const_mul]
-          _ = (Z_pos + rh.C_M) * (x ^ ((1 / 2 : ℝ) - s₀) - x ^ ((1 / 2 : ℝ) - M)) := by
+          _ = (Z_pos + C_M) * (x ^ ((1 / 2 : ℝ) - s₀) - x ^ ((1 / 2 : ℝ) - M)) := by
               rw [integral_rpow_neg hx1]
               have h1 : x ^ (1 / 2 : ℝ) * x ^ (-s₀) = x ^ ((1 / 2 : ℝ) - s₀) := by
                 rw [← Real.rpow_add hx_pos, sub_eq_add_neg]
               have h2 : x ^ (1 / 2 : ℝ) * x ^ (-M) = x ^ ((1 / 2 : ℝ) - M) := by
                 rw [← Real.rpow_add hx_pos, sub_eq_add_neg]
-              calc (Z_pos + rh.C_M) * Real.log x * (x ^ (1 / 2 : ℝ) * ((x ^ (-s₀) - x ^ (-M)) / Real.log x))
-                  = (Z_pos + rh.C_M) * (x ^ (1 / 2 : ℝ) * x ^ (-s₀) - x ^ (1 / 2 : ℝ) * x ^ (-M)) := by
+              calc (Z_pos + C_M) * Real.log x * (x ^ (1 / 2 : ℝ) * ((x ^ (-s₀) - x ^ (-M)) / Real.log x))
+                  = (Z_pos + C_M) * (x ^ (1 / 2 : ℝ) * x ^ (-s₀) - x ^ (1 / 2 : ℝ) * x ^ (-M)) := by
                     field_simp [hlogx_pos.ne']
-                _ = (Z_pos + rh.C_M) * (x ^ ((1 / 2 : ℝ) - s₀) - x ^ ((1 / 2 : ℝ) - M)) := by
+                _ = (Z_pos + C_M) * (x ^ ((1 / 2 : ℝ) - s₀) - x ^ ((1 / 2 : ℝ) - M)) := by
                     rw [h1, h2]
-          _ ≤ (Z_pos + rh.C_M) * Real.exp (-1) := by
+          _ ≤ (Z_pos + C_M) * Real.exp (-1) := by
               have hxs0 : x ^ ((1 / 2 : ℝ) - s₀) = Real.exp (-1) := by
                 dsimp only [s₀]
                 rw [Real.rpow_def_of_pos hx_pos]
                 congr 1; field_simp [hlogx_pos.ne']; ring
               have hxM_nn : 0 ≤ x ^ ((1 / 2 : ℝ) - M) := Real.rpow_nonneg hx_pos.le _
               rw [hxs0]
-              exact mul_le_mul_of_nonneg_left (by linarith) (by linarith [rh.hCM])
-      have hneg_le : -(∫ s in s₀..M, F s) ≤ (Z_pos + rh.C_M) * Real.exp (-1) := by
+              exact mul_le_mul_of_nonneg_left (by linarith) (by linarith [hCM])
+      have hneg_le : -(∫ s in s₀..M, F s) ≤ (Z_pos + C_M) * Real.exp (-1) := by
         linarith [(abs_le.mp hF_abs_le).1]
       have hdiv_le : -(∫ s in s₀..M, F s) / Real.log x ≤
-          (Z_pos + rh.C_M) * Real.exp (-1) / Real.log x :=
+          (Z_pos + C_M) * Real.exp (-1) / Real.log x :=
         div_le_div_of_nonneg_right hneg_le hlogx_pos.le
       have hlhs_eq : lhs M = -(∫ s in s₀..M, F s) / Real.log x := by
         rw [hF_eval]; dsimp only [lhs]
@@ -695,8 +696,8 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
     have hlim_le := le_of_tendsto hlim_lhs hbound_M
     linarith
   -- Step 3: Zero absorption + prime-power split (identical to original Prop31 proof)
-  have hDs0_le : D_L s₀ ≤ Real.log Q + rh.C_Γ - Z_pos := by
-    have := (abs_le.mp (hHad_id s₀ hs0_gt hs0_le)).2
+  have hDs0_le : D_L s₀ ≤ Real.log Q + C_Γ - Z_pos := by
+    have := hHad_id s₀ hs0_gt hs0_le
     dsimp only [Q, Z_pos] at this ⊢; linarith
   have hZ_cancel : (-Z_pos + Real.exp (-1) * Z_pos) / Real.log x ≤ 0 := by
     have he1 : Real.exp (-1) ≤ 1 := by
@@ -846,21 +847,21 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
     linarith
   -- Combine all bounds
   have he1_le : Real.exp (-1) ≤ 1 := by rw [Real.exp_le_one_iff]; norm_num
-  have hCM_le : rh.C_M * Real.exp (-1) / Real.log x ≤ rh.C_M / Real.log x :=
-    div_le_div_of_nonneg_right (mul_le_of_le_one_right rh.hCM he1_le) hlogx_pos.le
-  have hDs0_div : D_L s₀ / Real.log x ≤ (Real.log Q + rh.C_Γ - Z_pos) / Real.log x :=
+  have hCM_le : C_M * Real.exp (-1) / Real.log x ≤ C_M / Real.log x :=
+    div_le_div_of_nonneg_right (mul_le_of_le_one_right hCM he1_le) hlogx_pos.le
+  have hDs0_div : D_L s₀ / Real.log x ≤ (Real.log Q + C_Γ - Z_pos) / Real.log x :=
     div_le_div_of_nonneg_right hDs0_le hlogx_pos.le
   have hcomb :
       Real.log (Lval d) ≤ P_sum E B x d +
         2 * Real.log Q / Real.log x +
-        (2 * rh.C_Γ + rh.C_M) / Real.log x + C_tail := by
-    have h1 : (Real.log Q + rh.C_Γ) / Real.log x + (Real.log Q + rh.C_Γ - Z_pos) / Real.log x +
-          (Z_pos + rh.C_M) * Real.exp (-1) / Real.log x =
-        2 * Real.log Q / Real.log x + 2 * rh.C_Γ / Real.log x +
-          rh.C_M * Real.exp (-1) / Real.log x +
+        (2 * C_Γ + C_M) / Real.log x + C_tail := by
+    have h1 : (Real.log Q + C_Γ) / Real.log x + (Real.log Q + C_Γ - Z_pos) / Real.log x +
+          (Z_pos + C_M) * Real.exp (-1) / Real.log x =
+        2 * Real.log Q / Real.log x + 2 * C_Γ / Real.log x +
+          C_M * Real.exp (-1) / Real.log x +
           (-Z_pos + Real.exp (-1) * Z_pos) / Real.log x := by ring
-    have h2 : (2 * rh.C_Γ + rh.C_M) / Real.log x =
-        2 * rh.C_Γ / Real.log x + rh.C_M / Real.log x := add_div _ _ _
+    have h2 : (2 * C_Γ + C_M) / Real.log x =
+        2 * C_Γ / Real.log x + C_M / Real.log x := add_div _ _ _
     linarith
   have hQ2 :
       2 * Real.log Q / Real.log x ≤
@@ -877,16 +878,16 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
           2 * (Real.log X / Real.log x) := by ring
     linarith
   have hdiv_logx :
-      (2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| + (2 * rh.C_Γ + rh.C_M)) /
+      (2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| + (2 * C_Γ + C_M)) /
           Real.log x ≤
         C_const / Real.log 2 * (Real.log X / Real.log x) := by
     have hnum_le : 2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| +
-        (2 * rh.C_Γ + rh.C_M) ≤ C_const := by
-      dsimp only [C_const]; linarith [rh.hCΓ, rh.hCM, hC_tail_nonneg]
+        (2 * C_Γ + C_M) ≤ C_const := by
+      dsimp only [C_const]; linarith [hCΓ, hCM, hC_tail_nonneg]
     have hnonneg : 0 ≤ 2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| +
-        (2 * rh.C_Γ + rh.C_M) := by
-      linarith [abs_nonneg (Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))), rh.hCΓ, rh.hCM]
-    calc (2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| + (2 * rh.C_Γ + rh.C_M)) /
+        (2 * C_Γ + C_M) := by
+      linarith [abs_nonneg (Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))), hCΓ, hCM]
+    calc (2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| + (2 * C_Γ + C_M)) /
             Real.log x
         ≤ C_const / Real.log 2 := div_le_div₀ hC_pos.le hnum_le hlog2 hlogx
       _ ≤ C_const / Real.log 2 * (Real.log X / Real.log x) :=
@@ -897,7 +898,7 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
       le_mul_of_one_le_right hC_tail_nonneg hratio_ge1
     have hcoef : 2 + C_tail ≤ C_const := by
       dsimp only [C_const]
-      linarith [abs_nonneg (Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))), rh.hCΓ, rh.hCM]
+      linarith [abs_nonneg (Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))), hCΓ, hCM]
     have hratio_pos : 0 ≤ Real.log X / Real.log x := by linarith
     nlinarith
   have hfinal_eq :
@@ -905,10 +906,10 @@ theorem prop_3_1_rh_majorant_proof (E : ShortEllipticCurve) (B : Finset ℕ) (N 
         C_const / Real.log 2 * (Real.log X / Real.log x) + C_const * (Real.log X / Real.log x) := by
     ring
   have hsplit_div :
-      (2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| + (2 * rh.C_Γ + rh.C_M)) /
+      (2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| + (2 * C_Γ + C_M)) /
           Real.log x =
         2 * |Real.log (Real.sqrt (N : ℝ) * 3 / (2 * Real.pi))| / Real.log x +
-          (2 * rh.C_Γ + rh.C_M) / Real.log x := add_div _ _ _
+          (2 * C_Γ + C_M) / Real.log x := add_div _ _ _
   linarith
 
 end ShaTwistTails.Proofs

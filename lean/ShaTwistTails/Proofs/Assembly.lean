@@ -1,7 +1,5 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
@@ -426,9 +424,9 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
   have hN01_eq : Nat.lcm 8 (inp.N_twist 1) = N₀_1 := by rw [inp.hN_twist_one]
   have h4_N01 : 4 ∣ N₀_1 := dvd_trans (by norm_num : 4 ∣ 8) (Nat.dvd_lcm_left 8 inp.loc.N)
   have hroot1' : ∀ d : ℤ, Int.IsFundamentalDiscr d → 0 < inp.loc.epsE * d →
-      d ≡ 1 [ZMOD (Nat.lcm 8 (inp.N_twist 1) : ℤ)] → inp.rootNumber_twist 1 d = 1 := by
+      d ≡ 1 [ZMOD (Nat.lcm 8 (inp.N_twist 1) : ℤ)] → inp.bsd.rootNumber (1 * d) = 1 := by
     intro d hd hpos hmod
-    rw [inp.hroot_twist_one d hd]
+    rw [one_mul]
     rw [hN01_eq] at hmod
     exact hroot1 d hd hpos hmod
   let rs1_raw := inp.rs15 1 h1_mem one_ne_zero inp.loc.epsE 1 hepsE (by rw [hN01_eq]; exact hcop1) hmod1 hroot1' Φ
@@ -463,7 +461,7 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
       (({1, -1} : Finset ℤ) ×ˢ (Finset.Ico 0 (N₀ : ℤ))).filter (fun p =>
         Nat.Coprime p.2.natAbs N₀ ∧ p.2 ≡ 1 [ZMOD 4] ∧
         ∀ d' : ℤ, Int.IsFundamentalDiscr d' → 0 < p.1 * d' → d' ≡ p.2 [ZMOD (N₀ : ℤ)] →
-          inp.rootNumber_twist d₀ d' = 1) |>.image (fun p => (d₀, p.1, p.2))
+          inp.bsd.rootNumber (d₀ * d') = 1) |>.image (fun p => (d₀, p.1, p.2))
     else ∅
   let admSet : Finset (ℤ × ℤ × ℤ) := (badDiscFactors inp.loc.B).biUnion admForD0
   -- For EVERY triple t = (d₀, κ, a) ∈ admSet, local_moment_upper gives (C_t, X0_t)!
@@ -615,7 +613,7 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
         intro d hd
         obtain ⟨hd_prog, hΦ, hLpos⟩ := Finset.mem_filter.mp hd
         have hd_fund := isFundamentalDiscr_of_coprimeProg h4_N01 hmod1 hd_prog
-        rw [inp.hLval_twist_one d hd_fund] at hLpos
+        rw [inp.hLval_twist_one h1_mem d hd_fund] at hLpos
         obtain ⟨hd_pos, hd_le⟩ := canonicalSmoothWeight_supp_le hepsE (by linarith : 0 < X / 3) hΦ
         have hd_leX : (|d| : ℝ) ≤ X := by linarith
         have hd_Icc : d ∈ Finset.Icc (-⌊X⌋) ⌊X⌋ := by
@@ -634,7 +632,7 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
         rw [Finset.sum_filter]
         apply Finset.sum_congr rfl; intro d hd_prog
         have hd_fund := isFundamentalDiscr_of_coprimeProg h4_N01 hmod1 hd_prog
-        have hLw := inp.hLval_twist_one d hd_fund
+        have hLw := inp.hLval_twist_one h1_mem d hd_fund
         by_cases h1 : Φ.Φ ((inp.loc.epsE : ℝ) * (d : ℝ) / (X / 3)) = 0 <;>
         by_cases h2 : 0 < inp.Lval_twist 1 d <;> simp [h1, h2, hLw]
       rw [hrew]
@@ -643,7 +641,7 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
             apply Finset.sum_le_sum; intro d hd
             obtain ⟨hd_prog, hΦ, hLpos⟩ := Finset.mem_filter.mp hd
             have hd_fund := isFundamentalDiscr_of_coprimeProg h4_N01 hmod1 hd_prog
-            rw [inp.hLval_twist_one d hd_fund] at hLpos
+            rw [inp.hLval_twist_one h1_mem d hd_fund] at hLpos
             have hrank := (inp.bsd.rank_zero_iff d hd_fund).mpr hLpos.ne'
             have hpow := (har_pow d hd_fund hrank).2.1
             have hΦ1 : Φ.Φ ((inp.loc.epsE : ℝ) * (d : ℝ) / (X / 3)) ≤ 1 := canonicalSmoothWeight_le_one _
@@ -698,8 +696,8 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
         have hexp1 : Real.exp (-k * lam * D_sum E inp.loc.B d) ≤ 1 :=
           Real.exp_le_one_iff.mpr (by have : 0 ≤ k * lam * D_sum E inp.loc.B d := (by positivity); linarith)
         have hlind_d : ((inp.bsd.LCont d 1).re) ^ k ≤ X ^ (1 / 4 : ℝ) := by
-          have h := hlind X hXl d hd_fund hd_leX (by rwa [inp.hLval_twist_one d hd_fund])
-          rwa [inp.hLval_twist_one d hd_fund] at h
+          have h := hlind X hXl d hd_fund hd_leX (by rwa [inp.hLval_twist_one h1_mem d hd_fund])
+          rwa [inp.hLval_twist_one h1_mem d hd_fund] at h
         calc ((inp.bsd.LCont d 1).re) ^ a * (normShaOrder E d) ^ b
             ≤ Real.exp (b * C_ar) * (((inp.bsd.LCont d 1).re) ^ k * Real.exp (-k * lam * D_sum E inp.loc.B d)) := hpow_hi
           _ ≤ Real.exp (b * C_ar) * (((inp.bsd.LCont d 1).re) ^ k * 1) :=
@@ -856,11 +854,11 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
             exact hd'_copB 2 h2B (hp2 ▸ hpd)
           · exact hd'_copB p (inp.hN_twist_B d₀ hd₀_mem p hp hNt) hpd
         have hroot_a0 : ∀ x : ℤ, Int.IsFundamentalDiscr x → 0 < κ * x → x ≡ a0 [ZMOD (N₀ : ℤ)] →
-            inp.rootNumber_twist d₀ x = 1 := by
+            inp.bsd.rootNumber (d₀ * x) = 1 := by
           intro x hx hκx hxmod
           obtain ⟨eps_d0, _, heps_fn⟩ := inp.twist_rootNumber d₀ hd₀_mem
-          have hroot_d : inp.rootNumber_twist d₀ d' = 1 := by
-            rw [inp.hroot_twist_eq d₀ hd₀_mem d' hd'_fund hd'_copB, ← hd_eq]
+          have hroot_d : inp.bsd.rootNumber (d₀ * d') = 1 := by
+            rw [← hd_eq]
             exact inp.bsd.pos_imp_rootNumber d hd_fund hLpos
           have hx_cop_N0 : Nat.Coprime x.natAbs N₀ := by
             apply Nat.coprime_of_dvd; intro p hp hpx hpN
@@ -928,7 +926,7 @@ theorem thm_1_1_mixed_moments_proof (E : ShortEllipticCurve) (inp : Paper207Cite
         have hval_eq : F_in t0 ks d' =
             ((inp.bsd.LCont d 1).re) ^ k * Real.exp (-k * lam * D_sum E inp.loc.B d) := by
           dsimp only [F_in, t0]
-          rw [hΦ1, one_mul, inp.hLval_twist_eq d₀ hd₀_mem d' hd'_fund hd'_copB,
+          rw [hΦ1, one_mul, inp.hLval_twist_eq d₀ hd₀_mem d' hd'_fund (by rwa [← hd_eq]),
             ← hd_eq, if_pos hLpos, dif_pos hd₀_ne, ← hD_eq]
         rw [← hval_eq] at hpow_hi
         exact le_trans hpow_hi (mul_le_mul_of_nonneg_left hsingle (Real.exp_pos _).le)
@@ -1083,9 +1081,9 @@ theorem thm_1_2_upper_tails_proof (E : ShortEllipticCurve) (inp : Paper207CitedI
   have hN01_eq : Nat.lcm 8 (inp.N_twist 1) = N₀_1 := by rw [inp.hN_twist_one]
   have h4_N01 : 4 ∣ N₀_1 := dvd_trans (by norm_num : 4 ∣ 8) (Nat.dvd_lcm_left 8 inp.loc.N)
   have hroot1' : ∀ d : ℤ, Int.IsFundamentalDiscr d → 0 < inp.loc.epsE * d →
-      d ≡ 1 [ZMOD (Nat.lcm 8 (inp.N_twist 1) : ℤ)] → inp.rootNumber_twist 1 d = 1 := by
+      d ≡ 1 [ZMOD (Nat.lcm 8 (inp.N_twist 1) : ℤ)] → inp.bsd.rootNumber (1 * d) = 1 := by
     intro d hd hpos hmod
-    rw [inp.hroot_twist_one d hd]
+    rw [one_mul]
     rw [hN01_eq] at hmod
     exact hroot1 d hd hpos hmod
   let rs1_raw := inp.rs15 1 h1_mem one_ne_zero inp.loc.epsE 1 hepsE (by rw [hN01_eq]; exact hcop1) hmod1 hroot1' Φ
@@ -1118,7 +1116,7 @@ theorem thm_1_2_upper_tails_proof (E : ShortEllipticCurve) (inp : Paper207CitedI
       (({1, -1} : Finset ℤ) ×ˢ (Finset.Ico 0 (N₀ : ℤ))).filter (fun p =>
         Nat.Coprime p.2.natAbs N₀ ∧ p.2 ≡ 1 [ZMOD 4] ∧
         ∀ d' : ℤ, Int.IsFundamentalDiscr d' → 0 < p.1 * d' → d' ≡ p.2 [ZMOD (N₀ : ℤ)] →
-          inp.rootNumber_twist d₀ d' = 1) |>.image (fun p => (d₀, p.1, p.2))
+          inp.bsd.rootNumber (d₀ * d') = 1) |>.image (fun p => (d₀, p.1, p.2))
     else ∅
   let admSet : Finset (ℤ × ℤ × ℤ) := (badDiscFactors inp.loc.B).biUnion admForD0
   have hadm_upper : ∀ t ∈ admSet,
@@ -1309,7 +1307,7 @@ theorem thm_1_2_upper_tails_proof (E : ShortEllipticCurve) (inp : Paper207CitedI
         intro d hd
         obtain ⟨hd_prog, hΦ, hLpos, hlog_ge⟩ := Finset.mem_filter.mp hd
         have hd_fund := isFundamentalDiscr_of_coprimeProg h4_N01 hmod1 hd_prog
-        rw [inp.hLval_twist_one d hd_fund] at hLpos hlog_ge
+        rw [inp.hLval_twist_one h1_mem d hd_fund] at hLpos hlog_ge
         obtain ⟨hd_pos, hd_le⟩ := canonicalSmoothWeight_supp_le hepsE (by linarith : 0 < X / 3) hΦ
         have hd_leX : (|d| : ℝ) ≤ X := by linarith
         have hd_Icc : d ∈ Finset.Icc (-⌊X⌋) ⌊X⌋ :=
@@ -1525,11 +1523,11 @@ theorem thm_1_2_upper_tails_proof (E : ShortEllipticCurve) (inp : Paper207CitedI
             exact hd'_copB 2 h2B (hp2 ▸ hpd)
           · exact hd'_copB p (inp.hN_twist_B d₀ hd₀_mem p hp hNt) hpd
         have hroot_a0 : ∀ x : ℤ, Int.IsFundamentalDiscr x → 0 < κ * x → x ≡ a0 [ZMOD (N₀ : ℤ)] →
-            inp.rootNumber_twist d₀ x = 1 := by
+            inp.bsd.rootNumber (d₀ * x) = 1 := by
           intro x hx hκx hxmod
           obtain ⟨eps_d0, _, heps_fn⟩ := inp.twist_rootNumber d₀ hd₀_mem
-          have hroot_d : inp.rootNumber_twist d₀ d' = 1 := by
-            rw [inp.hroot_twist_eq d₀ hd₀_mem d' hd'_fund hd'_copB, ← hd_eq]
+          have hroot_d : inp.bsd.rootNumber (d₀ * d') = 1 := by
+            rw [← hd_eq]
             exact inp.bsd.pos_imp_rootNumber d hd_fund hLpos
           have hx_cop_N0 : Nat.Coprime x.natAbs N₀ := by
             apply Nat.coprime_of_dvd; intro p hp hpx hpN
@@ -1579,7 +1577,7 @@ theorem thm_1_2_upper_tails_proof (E : ShortEllipticCurve) (inp : Paper207CitedI
         let t0 : { x // x ∈ admSet } := ⟨(d₀, κ, a0), ht_mem⟩
         have hval1 : F_in t0 ks d' = 1 := by
           dsimp only [F_in, t0]
-          rw [hΦ1, one_mul, inp.hLval_twist_eq d₀ hd₀_mem d' hd'_fund hd'_copB,
+          rw [hΦ1, one_mul, inp.hLval_twist_eq d₀ hd₀_mem d' hd'_fund (by rwa [← hd_eq]),
             ← hd_eq, dif_pos hd₀_ne, ← hD_eq, if_pos ⟨hLpos, hlog_ge⟩]
         have htri := single_le_triple_sum (s := admSet.attach) (K_lo := K_lo) (K_hi := K_hi)
           (fun t ks' => coprimeProgFinset (Nat.lcm 8 (inp.N_twist t.1.1)) t.1.2.1 t.1.2.2 ((2 : ℝ) ^ ks'))

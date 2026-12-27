@@ -1,14 +1,9 @@
-Dual-Scope Repository License
+Copyright (C) Dave Goel 2026--now. All rights reserved.
 
-1. Manuscript (`paper/`):
-   Copyright (C) Dave Goel 2026–now. All rights reserved.
-   The manuscript PDF and LaTeX source are provided for reading, review, and
-   verification; all other rights are reserved.
+This reservation covers the new Lean work and its documentation. It also
+covers the manuscript, which is separate from the formalization.
 
-2. Lean 4 formalization and repository documentation
-   (`lean/` and root documentation):
-   Copyright (C) Dave Goel 2026–now.
-   Licensed under the Apache License, Version 2.0 (the "License"); you may not
-   use these files except in compliance with the License. You may obtain a copy
-   of the License in `LICENSE-APACHE` or at
-   http://www.apache.org/licenses/LICENSE-2.0
+The earlier Lean work and documentation in revision
+1512060a7962ca21338b54749527332f833d1f9f retain the Apache License,
+Version 2.0, including the portions retained in modified files. Third-party
+material retains its original terms. See NOTICE and licenses/Apache-2.0.txt.

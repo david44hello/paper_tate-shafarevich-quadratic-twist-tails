@@ -1,7 +1,5 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
@@ -14,11 +12,11 @@ public import ShaTwistTails.Proofs.LocalizedTransfer
 public import ShaTwistTails.Proofs.Assembly
 
 /-!
-# Formal statements of all numbered results in version 1 of the manuscript
+# Formal statements of all numbered results in version 2 of the manuscript
 
 This file states the two main theorems (Theorem 1.1 and Theorem 1.2), the Section 1 large-deviation
 rate properties, and all five supporting numbered results (Proposition 2.1, Proposition 3.1,
-Lemma 3.2, Lemma 4.1, Lemma 5.1) verbatim against the public v1 manuscript.
+Lemma 3.2, Lemma 4.1, Lemma 5.1) in the numbering of the public v2 manuscript.
 
 All cited published/preprint results enter explicitly as typed hypotheses (`Paper207CitedInputs`
 and its components); no `axiom` declarations are used anywhere.
@@ -93,18 +91,18 @@ theorem thm_1_1_mixed_moments (E : ShortEllipticCurve) (inp : Paper207CitedInput
 /-- **Theorem 1.2 (Upper tails).**
 Given a rational elliptic curve `E`, the cited inputs `inp : Paper207CitedInputs E`, and fixed
 `λ ∈ [0, 1]` and `A > 0`, there exist constants `0 < c ≤ C` and `X₀ ≥ 16` such that uniformly for
-all `X ≥ X₀` and all `V` with `σ_λ √H ≤ V ≤ A H` (where `H = log log X`), if `u > 0` is the
-unique positive solution of `Ψ_λ'(u) = μ_λ + V / H`, then
+all `X ≥ X₀` and all `V` with `σ_λ √H ≤ V ≤ A H` (where `H = log log X`), there is a unique positive `u` solving `Ψ_λ'(u) = μ_λ + V / H`, and
 `c (X / (1 + u √H)) exp(H [Ψ_λ(u) - u Ψ_λ'(u)]) ≤ #{d ∈ R_E(X) : Y_λ(d) ≥ μ_λ H + V} ≤ C ...`. -/
 theorem thm_1_2_upper_tails (E : ShortEllipticCurve) (inp : Paper207CitedInputs E)
     {lam A : ℝ} (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1) (hA : 0 < A) :
     ∃ (c C X₀ : ℝ), 0 < c ∧ c ≤ C ∧ 16 ≤ X₀ ∧
       ∀ X : ℝ, X₀ ≤ X →
         let H := logLog X
-        ∀ V u : ℝ,
+        ∀ V : ℝ,
           sigmaLambda E lam * Real.sqrt H ≤ V →
           V ≤ A * H →
-          0 < u →
+          (∃! u : ℝ, 0 < u ∧ PsiDeriv E lam u = muLambda E lam + V / H) ∧
+          ∀ u : ℝ, 0 < u →
           PsiDeriv E lam u = muLambda E lam + V / H →
           let cnt : ℝ :=
             (((rankZeroFinset E X).filter fun d =>
@@ -113,8 +111,26 @@ theorem thm_1_2_upper_tails (E : ShortEllipticCurve) (inp : Paper207CitedInputs 
           let target : ℝ :=
             (X / (1 + u * Real.sqrt H)) *
               Real.exp (H * (Psi E lam u - u * PsiDeriv E lam u))
-          c * target ≤ cnt ∧ cnt ≤ C * target :=
-  ShaTwistTails.Proofs.thm_1_2_upper_tails_proof E inp hlam0 hlam1 hA
+          c * target ≤ cnt ∧ cnt ≤ C * target := by
+  obtain ⟨c, C, X₀, hc, hcC, hX₀, htail⟩ :=
+    ShaTwistTails.Proofs.thm_1_2_upper_tails_proof E inp hlam0 hlam1 hA
+  refine ⟨c, C, max X₀ (Real.exp (Real.exp 1)), hc, hcC,
+    hX₀.trans (le_max_left _ _), ?_⟩
+  intro X hX H V hlo hhi
+  have hH : 0 < H := by
+    have h1 := Real.log_le_log (Real.exp_pos _) ((le_max_right _ _).trans hX)
+    rw [Real.log_exp] at h1
+    have h2 := Real.log_le_log (Real.exp_pos _) h1
+    rw [Real.log_exp] at h2
+    exact zero_lt_one.trans_le h2
+  have hψ := psi_calculus E hlam0 hlam1
+  have hσ : 0 < sigmaLambda E lam := by
+    apply Real.sqrt_pos.mpr
+    rw [← hψ.2.2.2.2.1]
+    exact zero_lt_one.trans_le (hψ.2.2.2.2.2.1 0)
+  have hV := (mul_pos hσ (Real.sqrt_pos.mpr hH)).trans_le hlo
+  exact ⟨(exists_unique_tilt_u E hlam0 hlam1 hA hH hV hhi).1,
+    fun u => htail X ((le_max_left _ _).trans hX) V u hlo hhi⟩
 
 /-! ## Supporting numbered results (Propositions 2.1 & 3.1, Lemmas 3.2, 4.1, 5.1) -/
 
@@ -148,14 +164,12 @@ theorem prop_3_1_rh_majorant (E : ShortEllipticCurve) (B : Finset ℕ) (N : ℕ)
 
 /-- **Lemma 3.2 (`maj:rough`).**
 For every fixed `k > 0`, on any coprime progression satisfying the transfer and RH majorant
-inputs (with `Lval d ≥ 0`, `Int.IsFundamentalDiscr d`, and `dom d` on the support of `Φ`),
+inputs (with `Int.IsFundamentalDiscr d` and `dom d` on the support of `Φ`),
 `∫ L_d^k dν_0 ≤ exp(C H)` for all sufficiently large `X`. -/
 theorem lem_3_2_rough_moments (E : ShortEllipticCurve) (B : Finset ℕ)
     (hhasse : ∀ p : ℕ, p.Prime → p ∉ B → |E.ap p| ≤ 2)
     (primes : PrimeSumCitedInput E B)
     (N₀ : ℕ) (κ a : ℤ) (Φ : SmoothWeight) (dom : ℤ → Prop) (Lval : ℤ → ℝ)
-    (hL_nonneg : ∀ X : ℝ, 2 ≤ X → ∀ d ∈ coprimeProgFinset N₀ κ a X,
-      Φ.Φ ((κ : ℝ) * (d : ℝ) / X) ≠ 0 → 0 ≤ Lval d)
     (hprog_fund : ∀ X : ℝ, 2 ≤ X → ∀ d ∈ coprimeProgFinset N₀ κ a X,
       Φ.Φ ((κ : ℝ) * (d : ℝ) / X) ≠ 0 → Int.IsFundamentalDiscr d ∧ dom d)
     (rs : RS15ProgressionInput E B N₀ κ a Φ Lval)
@@ -165,7 +179,9 @@ theorem lem_3_2_rough_moments (E : ShortEllipticCurve) (B : Finset ℕ)
       progAvg N₀ κ a Φ (rs.c0 * X) X Lval 0 (fun d => (Lval d) ^ k) ≤
         Real.exp (C * logLog X) :=
   ShaTwistTails.Proofs.lem_3_2_rough_moments_proof E B hhasse primes N₀ κ a Φ dom Lval
-    hL_nonneg hprog_fund rs N hN rh hk
+    (fun X hX d hd hΦ => by
+      obtain ⟨hfund, hdom⟩ := hprog_fund X hX d hd hΦ
+      exact (rh.ray d hfund hdom).nonneg) hprog_fund rs N hN rh hk
 
 /-- **Lemma 4.1 (`lem:independent`, Independent estimates).**
 For a finite set of primes `B` containing `2`, with `|a_p| ≤ 2`, `c_p ∈ {1, 2, 4}` outside `B`,
@@ -249,6 +265,8 @@ theorem lem_4_1_independent (E : ShortEllipticCurve) (B : Finset ℕ)
   ShaTwistTails.Proofs.lem_4_1_independent_proof E B hB_prime h2B hhasse hcp primes hK
 
 /-- **Lemma 5.1 (`lem:local`, Localized transfer).**
+Assume Hasse, the three allowed local values outside B, the prime estimates, and a
+progression with nonnegative supported weights and the two twisted averages.
 For fixed `K ≥ 1`, there exist constants `C_unit > 0`, `C₀ ≥ 2 (K + 1) e²`, `C₃ ≥ 1`, and
 `δ₀ > 0` (all independent of `C₁`) such that:
 1. For every `0 < δ ≤ δ₀`, sufficiently large `X ≥ X₀(δ)`, `0 ≤ u ≤ K`, `0 ≤ λ ≤ 1`,
@@ -257,7 +275,8 @@ For fixed `K ≥ 1`, there exist constants `C_unit > 0`, `C₀ ≥ 2 (K + 1) e²
    held fixed as `δ` decreases);
 2. For each fixed `C₁ > 0`, after choosing `δ ≤ δ₁(C₁)` sufficiently small, there exist `W ≥ 1`,
    `c_low > 0`, and `X₀ ≥ 16` such that for `|y - H_j Ψ_λ'(u)| ≤ C₁ √H`,
-   `∫_{G_j ∩ {|S_j - y| ≤ W}} exp(u S_j - r P_j) dν_r ≥ c_low exp(H_j Ψ_λ(u)) H^{-1/2}`. -/
+   `∫_{G_j ∩ {|S_j - y| ≤ W}} exp(u S_j - r P_j) dν_r ≥ c_low exp(H_j Ψ_λ(u)) H^{-1/2}`,
+   where S and P denote the full prefix sums through j. -/
 theorem lem_5_1_localized_transfer (E : ShortEllipticCurve) (B : Finset ℕ)
     (hhasse : ∀ p : ℕ, p.Prime → p ∉ B → |E.ap p| ≤ 2)
     (hcp : ∀ p : ℕ, p.Prime → p ∉ B → E.cp p = 1 ∨ E.cp p = 2 ∨ E.cp p = 4)

@@ -1,14 +1,18 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
+public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Calculus.LogDeriv
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Fin.VecNotation
@@ -104,13 +108,13 @@ noncomputable def galoisDensity (E : ShortEllipticCurve) (c : ℕ) : ℝ :=
   (Nat.card { σ : E.cubicPoly.Gal // E.fixedRootCount σ + 1 = c } : ℝ) /
     (Nat.card E.cubicPoly.Gal : ℝ)
 
-/-- Normalized Frobenius trace `a_p = (p + 1 - #E(𝔽_p)) / √p` at a prime `p`. -/
+/-- Normalized Frobenius trace `a_p = (p + 1 - #E(𝔽_p)) / √p` at a prime where the displayed model has good reduction. -/
 noncomputable def ap (E : ShortEllipticCurve) (p : ℕ) : ℝ :=
   ((p : ℝ) + 1 -
     (Nat.card ((E.toIntWeierstrass.map (Int.castRingHom (ZMod p))).toAffine.Point) : ℝ)) /
       Real.sqrt (p : ℝ)
 
-/-- Local Tamagawa factor `c_p = 1 + #{x ∈ 𝔽_p : f(x) = 0}` for good primes `p ∉ B`. -/
+/-- Root-count factor `c_p = 1 + #{x ∈ 𝔽_p : f(x) = 0}` for a twist ramified at a good prime `p ∉ B`. -/
 noncomputable def cp (E : ShortEllipticCurve) (p : ℕ) : ℕ :=
   1 + Nat.card { x : ZMod p // x ^ 3 + (E.A : ZMod p) * x + (E.B : ZMod p) = 0 }
 
@@ -241,7 +245,7 @@ def kroneckerTwo (d : ℤ) : ℤ :=
   else if d % 8 = 1 ∨ d % 8 = 7 then 1
   else -1
 
-/-- Kronecker symbol `χ_d(n)` for `n : ℕ` (multiplicative extension of `jacobiSym` to even `n`). -/
+/-- Kronecker symbol `χ_d(n)` for positive `n`, with value set to zero at `n = 0`. -/
 def kroneckerNat (d : ℤ) (n : ℕ) : ℤ :=
   if n = 0 then 0
   else
@@ -281,7 +285,7 @@ structure SmoothWeight where
   supp_subset : ∀ t : ℝ, t ∉ Set.Icc (1 / 2 : ℝ) (5 / 2 : ℝ) → Φ t = 0
   eq_one_on : ∀ t : ℝ, t ∈ Set.Icc (1 : ℝ) 2 → Φ t = 1
 
-/-- Coprime squarefree progression `E(κ, a)` truncated to the support `|d| ≤ ⌊3 X⌋`. -/
+/-- Squarefree progression `E(κ, a)` with `|d| ≤ ⌊3 X⌋`. The application chooses a unit class. -/
 noncomputable def coprimeProgFinset (N₀ : ℕ) (κ a : ℤ) (X : ℝ) : Finset ℤ :=
   open scoped Classical in
   (Finset.Icc (-⌊3 * X⌋) ⌊3 * X⌋).filter fun d =>
@@ -351,7 +355,7 @@ noncomputable def rs15LocalRatio (E : ShortEllipticCurve) (p k : ℕ) : ℝ :=
 
 /-! ## 5. Prime-block parameters and truncated Taylor polynomials (Sections 4–5) -/
 
-/-- Even Taylor polynomial `T_m(z) = ∑_{h=0}^m z^h / h!`. -/
+/-- Exponential Taylor polynomial `T_m(z) = ∑_{h=0}^m z^h / h!`. -/
 noncomputable def taylorPoly (m : ℕ) (z : ℝ) : ℝ :=
   ∑ h ∈ Finset.range (m + 1), z ^ h / (Nat.factorial h : ℝ)
 
@@ -477,7 +481,7 @@ end CharPoly
 
 /-- Local Euler factor `G_p(1; 1, 1) = (1 - 1/p)² (1 + 1/p + (1/p)((1 + 1/p)² - a_p² / p))`
 at `s = 0, v = 1` from Radziwiłł–Soundararajan (2015), *Invent. Math.* 202, §10.2 eq. (35),
-as a function of `p` and a minimal-model normalized Frobenius trace `apVal`. -/
+expressed as a function of `p` and a minimal-model normalized Frobenius trace `apVal`. -/
 noncomputable def rs15EulerFactorVal (p : ℕ) (apVal : ℝ) : ℝ :=
   let w : ℝ := 1 / (p : ℝ)
   (1 - w) ^ 2 * (1 + w + w * ((1 + w) ^ 2 - apVal ^ 2 * w))
@@ -498,11 +502,27 @@ noncomputable def satakeCoeff (α β : ℕ → ℂ) (n : ℕ) : ℝ :=
     ((α p) ^ k + (β p) ^ k).re * Real.log (p : ℝ)
   else 0
 
+/-- The divisible coefficient group in the full 2-power Kummer sequence. -/
+abbrev TwoPrimaryCoefficients := ℚ_[2] ⧸ (PadicInt.subring 2).toAddSubgroup
+
+open scoped TensorProduct in
+/-- Kummer exactness and the finite-Selmer case of the low-corank BSD theorem
+([OAI002BSD], Theorem 1.1, equation (1.2), q = 2). The same middle group S
+represents the full 2-power Selmer group in both inputs. -/
+def KummerBSD (W : WeierstrassCurve.Affine ℚ) (v Ω : ℝ) (c : ℕ) : Prop :=
+  ∃ (S : Type) (_ : AddCommGroup S)
+    (ι : (W.Point ⊗[ℤ] TwoPrimaryCoefficients) →+ S)
+    (π : S →+ tateShafarevich W),
+    Function.Injective ι ∧ Function.Exact ι π ∧
+    (Set.range π = {x | ∃ n : ℕ, (2 ^ n : ℕ) • x = 0}) ∧
+    (Finite S → v = Ω * (shaOrder W : ℝ) * (c : ℝ) /
+      (Nat.card (AddCommGroup.torsion W.Point) : ℝ) ^ 2)
+
 /-- Cited rank-zero BSD inputs for a curve `E` and all its fundamental quadratic twists `E_d`:
 - Rank equality `[OAI386BSD]` (Thm 1.1);
 - Finiteness of `Sha` `[OAI386Sha]` (Thm 1.1);
 - Finiteness of rational torsion (Mordell–Weil theorem, Silverman *AEC* Ch. VIII Thm 6.7);
-- Exact rank-zero BSD leading-term formula `[OAI002BSD]` (Thm 1.1, (1.2)). -/
+- Kummer exact sequence and finite-Selmer BSD leading-term formula `[OAI002BSD]` (Thm 1.1, (1.2)). -/
 structure RankZeroBSDInput (E : ShortEllipticCurve) where
   LCont : ℤ → ℂ → ℂ
   realPeriod : ℤ → ℝ
@@ -510,68 +530,81 @@ structure RankZeroBSDInput (E : ShortEllipticCurve) where
   rootNumber : ℤ → ℤ
   has_cont : ∀ d : ℤ, Int.IsFundamentalDiscr d →
     HasEllipticLContinuation (E.quadTwist d) (LCont d)
-  L_one_im : ∀ d : ℤ, Int.IsFundamentalDiscr d → (LCont d 1).im = 0
   rank_zero_iff : ∀ d : ℤ, Int.IsFundamentalDiscr d →
     (Module.rank ℤ (E.quadTwist d).toAffine.Point = 0 ↔ (LCont d 1).re ≠ 0)
-  pos_imp_rootNumber : ∀ d : ℤ, Int.IsFundamentalDiscr d →
-    0 < (LCont d 1).re → rootNumber d = 1
+  central_fe : ∀ d : ℤ, Int.IsFundamentalDiscr d →
+    (LCont d 1).re = (rootNumber d : ℝ) * (LCont d 1).re
   sha_finite : ∀ d : ℤ, Int.IsFundamentalDiscr d →
     Finite (tateShafarevich (E.quadTwist d).toAffine)
   torsion_finite : ∀ d : ℤ, Int.IsFundamentalDiscr d →
     Finite (AddCommGroup.torsion (E.quadTwist d).toAffine.Point)
   realPeriod_pos : ∀ d : ℤ, Int.IsFundamentalDiscr d → 0 < realPeriod d
   tamagawaProd_pos : ∀ d : ℤ, Int.IsFundamentalDiscr d → 0 < tamagawaProd d
-  exact_bsd_rank_zero : ∀ d : ℤ, Int.IsFundamentalDiscr d →
-    Module.rank ℤ (E.quadTwist d).toAffine.Point = 0 →
-    normShaOrder E d =
-      (LCont d 1).re *
-        (Nat.card (AddCommGroup.torsion (E.quadTwist d).toAffine.Point) : ℝ) ^ 2 /
-      (Real.sqrt (|d| : ℝ) * realPeriod d * (tamagawaProd d : ℝ))
+  kummer_bsd : ∀ d : ℤ, Int.IsFundamentalDiscr d →
+    KummerBSD (E.quadTwist d).toAffine (LCont d 1).re (realPeriod d) (tamagawaProd d)
 
-namespace RankZeroBSDInput
+/-- The fifteen possible additive groups in Mazur, *Modular curves and the
+Eisenstein ideal*, Theorem (8). -/
+def MazurShape (G : Type) [AddCommGroup G] : Prop :=
+  (∃ m : ℕ, 1 ≤ m ∧ (m ≤ 10 ∨ m = 12) ∧ Nonempty (G ≃+ ZMod m)) ∨
+  (∃ n : ℕ, 1 ≤ n ∧ n ≤ 4 ∧ Nonempty (G ≃+ ZMod 2 × ZMod (2 * n)))
 
-/-- Nonnegativity `L(E_d, 1) ≥ 0` on fundamental discriminants, proved from the exact
-rank-zero BSD leading-term formula (`normShaOrder ≥ 0`, positive period/Tamagawa/torsion). -/
-lemma L_one_nonneg {E : ShortEllipticCurve} (bsd : RankZeroBSDInput E)
-    (d : ℤ) (hd : Int.IsFundamentalDiscr d) :
-    0 ≤ (bsd.LCont d 1).re := by
-  by_cases h0 : (bsd.LCont d 1).re = 0
-  · exact h0.symm.le
-  · have hrank : Module.rank ℤ (E.quadTwist d).toAffine.Point = 0 :=
-      (bsd.rank_zero_iff d hd).mpr h0
-    have hbsd := bsd.exact_bsd_rank_zero d hd hrank
-    have hS_nn : 0 ≤ normShaOrder E d := by
-      unfold normShaOrder
-      exact div_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _)
-    haveI : Finite (AddCommGroup.torsion (E.quadTwist d).toAffine.Point) :=
-      bsd.torsion_finite d hd
-    haveI : Nonempty (AddCommGroup.torsion (E.quadTwist d).toAffine.Point) :=
-      ⟨⟨0, AddSubgroup.zero_mem _⟩⟩
-    have ht_pos : (0 : ℝ) <
-        (Nat.card (AddCommGroup.torsion (E.quadTwist d).toAffine.Point) : ℝ) :=
-      Nat.cast_pos.mpr Nat.card_pos
-    have hd_pos : (0 : ℝ) < (|d| : ℝ) := by
-      exact_mod_cast abs_pos.mpr hd.ne_zero
-    have hden_pos : 0 < Real.sqrt (|d| : ℝ) * bsd.realPeriod d * (bsd.tamagawaProd d : ℝ) :=
-      mul_pos (mul_pos (Real.sqrt_pos.mpr hd_pos) (bsd.realPeriod_pos d hd))
-        (Nat.cast_pos.mpr (bsd.tamagawaProd_pos d hd))
-    have hmul : 0 ≤ (bsd.LCont d 1).re *
-        (Nat.card (AddCommGroup.torsion (E.quadTwist d).toAffine.Point) : ℝ) ^ 2 := by
-      have h1 := mul_nonneg (hbsd ▸ hS_nn) hden_pos.le
-      rwa [div_mul_cancel₀ _ hden_pos.ne'] at h1
-    exact nonneg_of_mul_nonneg_left hmul (sq_pos_of_pos ht_pos)
+/-- Mazur's classification, restricted to integral short models over the rationals. -/
+def MazurInput : Prop :=
+  ∀ F : ShortEllipticCurve, MazurShape (AddCommGroup.torsion (F.quadTwist 1).toAffine.Point)
 
-end RankZeroBSDInput
+/-- Over every `x` with `f x > 0`, both sheets of `y² = f x` contribute
+`dx / (2 √(f x))` to the absolute differential. Include every real component. -/
+noncomputable def shortModelPeriod (f : ℝ → ℝ) : ℝ :=
+  ∫ x in {x | 0 < f x}, 2 / (2 * Real.sqrt (f x))
+
+/-- Right-hand side of the integral twist before minimization. -/
+noncomputable def ShortEllipticCurve.rawTwistCubic (E : ShortEllipticCurve) (d : ℤ) (x : ℝ) : ℝ :=
+  x ^ 3 + ((E.quadTwistInt d).a₄ : ℝ) * x + ((E.quadTwistInt d).a₆ : ℝ)
+
+/-- Period of the displayed short model with its own differential. -/
+noncomputable def ShortEllipticCurve.naivePeriod (E : ShortEllipticCurve) (d : ℤ) : ℝ :=
+  shortModelPeriod (E.rawTwistCubic d)
+
+/-- The only period comparison needed as input is the change to a minimal differential. -/
+def RankZeroBSDInput.HasRawPeriods {E : ShortEllipticCurve} (bsd : RankZeroBSDInput E)
+    (u_min : ℤ → ℕ) : Prop :=
+  ∀ d : ℤ, Int.IsFundamentalDiscr d →
+    bsd.realPeriod d = (u_min d : ℝ) * E.naivePeriod d
+
+/-- Local facts for the Tamagawa numbers of the twists. At a prime in B, square-class
+invariance gives the stated precision on fundamental discriminants. The valuation
+is at most one at an odd prime and at most three at 2, where the odd part is needed
+modulo 8. At a prime outside B dividing d, use the auxiliary cubic of Tate's algorithm
+([LocalData], Theorem 4.1 and Table 4). All primes outside the displayed union
+contribute one to the BSD product. -/
+structure LocalTamagawaFacts (E : ShortEllipticCurve) (bsd : RankZeroBSDInput E)
+    (B : Finset ℕ) (c : ℕ → ℤ → ℕ) : Prop where
+  bad_pos : ∀ p ∈ B, ∀ d : ℤ, Int.IsFundamentalDiscr d → 0 < c p d
+  bad_congr : ∀ p ∈ B, ∀ d e : ℤ, Int.IsFundamentalDiscr d → Int.IsFundamentalDiscr e →
+    d ≡ e [ZMOD ↑(if p = 2 then 64 else p ^ 2 : ℕ)] → c p d = c p e
+  good_eq : ∀ p : ℕ, p.Prime → p ∉ B → ∀ d : ℤ, Int.IsFundamentalDiscr d →
+    c p d = if p ∣ d.natAbs then
+      1 + Nat.card { x : ZMod p //
+        x ^ 3 + (((d / (p : ℤ)) ^ 2 * E.A : ℤ) : ZMod p) * x +
+          (((d / (p : ℤ)) ^ 3 * E.B : ℤ) : ZMod p) = 0 }
+    else 1
+  prod_eq : ∀ d : ℤ, Int.IsFundamentalDiscr d →
+    bsd.tamagawaProd d = ∏ p ∈ B ∪ d.natAbs.primeFactors, c p d
+
+/-- Existence of local Tamagawa numbers for the BSD product in Section 2.1. -/
+def RawTamagawaInput (E : ShortEllipticCurve) (bsd : RankZeroBSDInput E)
+    (B : Finset ℕ) : Prop :=
+  ∃ c : ℕ → ℤ → ℕ, LocalTamagawaFacts E bsd B c
 
 /-- Cited classical and local arithmetic inputs for quadratic twists of `E`:
 - Hasse bound `|a_p| ≤ 2` (Silverman *AEC* Ch. V Thm 1.1);
-- Uniformly bounded torsion across quadratic twists (Mazur 1977, *Publ. Math. IHÉS* 47, Thm 8);
-- Global minimal Weierstrass scaling `u_min d` (`u_min^12 ∣ Δ(E_d)`) and real-period change of
-  variables `Ω(E_d) = u_min(d) · Ω_{sgn(d)} / √|d|` (Silverman *AEC* Ch. III §1, Ch. VII Prop. 1.3,
-  Ch. VIII Cor. 8.3);
+- Rational torsion classification (Mazur 1977, *Publ. Math. IHÉS* 47, Thm 8);
+- A positive integer scale satisfying twelfth-power divisibility and the raw period identity.
+  The change to a minimal differential supplies such data (Silverman *AEC* III §1, VII Prop. 1.3).
 - Local Tamagawa product at good primes `p ∉ B` via Tate's algorithm auxiliary cubic
   `[LocalData]` (Barrios et al., Thm 4.1 Case 3 & Table 4, type `I_0` and `v(d) = 1`) and
-  local square-class dependence at `p ∈ B` (modulo `64 ∏_{p ∈ B} p²`);
+  congruence invariance on fundamental discriminants modulo 64 at 2 and modulo p² at odd primes in B.
 - Root number formula `ε(E_d) = ε(E) χ_d(-N)` for `(d, 2N) = 1`.
 Note: `B` is strictly a finite set of primes (`B_prime`), containing all prime divisors of
 `6 N (4 A³ + 27 B²)`; `c_p ∈ {1, 2, 4}`, period scaling `√|d| Ω(E_d) ≍ 1`, and Tamagawa
@@ -586,38 +619,34 @@ structure LocalTwistArithmeticInput (E : ShortEllipticCurve) (bsd : RankZeroBSDI
   epsE : ℤ
   hepsE : epsE = 1 ∨ epsE = -1
   hasse_bound : ∀ p : ℕ, p.Prime → p ∉ B → |E.ap p| ≤ 2
-  torsion_bound : ∃ C_tors : ℝ, 1 ≤ C_tors ∧
-    ∀ d : ℤ, Int.IsFundamentalDiscr d →
-      1 ≤ Nat.card (AddCommGroup.torsion (E.quadTwist d).toAffine.Point) ∧
-      (Nat.card (AddCommGroup.torsion (E.quadTwist d).toAffine.Point) : ℝ) ≤ C_tors
-  omega_pos : ℝ
-  omega_neg : ℝ
-  homega_pos : 0 < omega_pos
-  homega_neg : 0 < omega_neg
+  mazur : MazurInput
   u_min : ℤ → ℕ
   hu_min_pos : ∀ d : ℤ, Int.IsFundamentalDiscr d → 1 ≤ u_min d
-  period_eq : ∀ d : ℤ, Int.IsFundamentalDiscr d →
-    bsd.realPeriod d =
-      (u_min d : ℝ) * (if 0 < d then omega_pos else omega_neg) / Real.sqrt (|d| : ℝ)
+  raw_period_eq : bsd.HasRawPeriods u_min
   u_min_dvd_disc : ∀ d : ℤ, Int.IsFundamentalDiscr d →
     (u_min d) ^ 12 ∣ (16 * d ^ 6 * (4 * E.A ^ 3 + 27 * E.B ^ 2)).natAbs
-  tamagawa_local : ∃ c_bad : ZMod (64 * ∏ p ∈ B, p ^ 2) → ℕ,
-    (∀ z, 0 < c_bad z) ∧
-    ∀ d : ℤ, Int.IsFundamentalDiscr d →
-      bsd.tamagawaProd d =
-        c_bad (d : ZMod (64 * ∏ p ∈ B, p ^ 2)) *
-          ∏ p ∈ d.natAbs.primeFactors \ B,
-            (1 + Nat.card { x : ZMod p //
-              x ^ 3 + (((d / (p : ℤ)) ^ 2 * E.A : ℤ) : ZMod p) * x +
-                (((d / (p : ℤ)) ^ 3 * E.B : ℤ) : ZMod p) = 0 })
+  local_factors : RawTamagawaInput E bsd B
   rootNumber_coprime : ∀ d : ℤ, Int.IsFundamentalDiscr d →
     Nat.Coprime d.natAbs (2 * N) →
     bsd.rootNumber d = epsE * (if d < 0 then -1 else 1) * kroneckerNat d N
 
+/-- Good symmetric-square factor at normalized trace `a` and `t = p^(-s)`. -/
+noncomputable def sym2EulerFactorVal (a t : ℝ) : ℝ :=
+  ((1 - t) * (1 - (a ^ 2 - 2) * t + t ^ 2))⁻¹
+
+/-- Real-axis input from the symmetric-square Euler product and nonvanishing
+([OAI386RH], Definition 1.2 and Theorem 1.3), omitting the primes in `B`. -/
+def Sym2EulerProductInput (E : ShortEllipticCurve) (B : Finset ℕ) : Prop :=
+  ∃ L : ℝ → ℝ, ContinuousOn L (Set.Icc 1 2) ∧
+    (∀ s ∈ Set.Icc (1 : ℝ) 2, L s ≠ 0) ∧
+    ∀ s : ℝ, 1 < s → Filter.Tendsto
+      (fun M : ℕ => ∏ p ∈ Nat.primesLE M \ B, sym2EulerFactorVal (E.ap p) ((p : ℝ) ^ (-s)))
+      Filter.atTop (nhds (L s))
+
 /-- Cited prime-sum inputs (Section 2.2):
 - Hasse bound `|a_p| ≤ 2` outside `B` (Silverman *AEC* Ch. V Thm 1.1);
 - Mertens' first and second estimates and Chebyshev upper bound `π(t) ≪ t / log t`;
-- Symmetric-square Euler-product log bound at `1 + 1 / log y` from `[OAI386RH]`
+- Incomplete symmetric-square Euler product and nonvanishing from `[OAI386RH]`
   (Def 1.2 & Thm 1.3);
 - Effective Chebotarev prime counting `[LO77]` (Lagarias–Odlyzko 1977, Thm 1.3). -/
 structure PrimeSumCitedInput (E : ShortEllipticCurve) (B : Finset ℕ) where
@@ -630,23 +659,37 @@ structure PrimeSumCitedInput (E : ShortEllipticCurve) (B : Finset ℕ) where
   mertens_second : ∃ C_m2 : ℝ, 0 < C_m2 ∧
     ∀ y : ℝ, 3 ≤ y →
       |(∑ p ∈ Nat.primesLE ⌊y⌋₊, (1 : ℝ) / (p : ℝ)) - Real.log (Real.log y)| ≤ C_m2
-  sym2_euler_log : ∃ C_sym : ℝ, 0 < C_sym ∧
-    ∀ y : ℝ, 3 ≤ y → ∃ M₀ : ℕ, ∀ M : ℕ, M₀ ≤ M →
-      |∑ p ∈ Nat.primesLE M \ B,
-        ((E.ap p) ^ 2 - 1) / (p : ℝ) ^ (1 + 1 / Real.log y)| ≤ C_sym
-  chebotarev_effective : ∀ c : ℕ, c ∈ ({1, 2, 4} : Finset ℕ) →
-    ∃ C_ch : ℝ, 0 < C_ch ∧
+  sym2_product : Sym2EulerProductInput E B
+  -- Fixed-field prime counting by cubic splitting type. Retain the possible
+  -- exceptional exponent β and the exponential error of effective Chebotarev.
+  chebotarev_count : ∀ c : ℕ, c ∈ ({1, 2, 4} : Finset ℕ) →
+    ∃ C a β : ℝ, 0 < C ∧ 0 < a ∧ β < 1 ∧
       ∀ t : ℝ, 3 ≤ t →
         |(((Nat.primesLE ⌊t⌋₊ \ B).filter fun p => E.cp p = c).card : ℝ) -
           E.galoisDensity c * (∫ u in (2 : ℝ)..t, 1 / Real.log u)| ≤
-            C_ch * t / (Real.log t) ^ 2
+            C * (t ^ β + t * Real.exp (-(a * Real.sqrt (Real.log t))))
 
-/-- Cited twisted first-moment inputs `[RS15]` (Radziwiłł–Soundararajan, *Invent. Math.* 202,
-2015, Propositions 1 and 2 at `v = 1`, §10.2 eqs. (34)–(35)) and symmetric-square holomorphy /
-nonvanishing at `s = 1` (`[OAI386RH]` Def 1.2 & Thm 1.3; positivity for `s > 1` by Shimura 1975 /
-Gelbart–Jacquet 1978) for a coprime positive-root-number progression `E(κ, a)`.
-Positivity of the leading constants `c0 > 0` (`hc0`) and `c1 > 0` (`hc1`) is proved in Lean
-from these cited formulas (see `RS15ProgressionInput.hc0` and `RS15ProgressionInput.hc1`). -/
+/-- The contribution `a(u₁) / √u₁` for `n = u₁ u₂²` with `u₁` squarefree. -/
+noncomputable def rs15SquarefreeCoeff (E : ShortEllipticCurve) (n : ℕ) : ℝ :=
+  ∏ p ∈ n.primeFactors,
+    if Odd (n.factorization p) then E.ap p * Real.sqrt (1 / (p : ℝ)) else 1
+
+/-- The good-prime factor `G_p(1; n, 1)` in RS15 (35). -/
+noncomputable def rs15TwistedFactor (E : ShortEllipticCurve) (n p : ℕ) : ℝ :=
+  if p ∣ n then
+    let w : ℝ := 1 / (p : ℝ)
+    if Odd (n.factorization p) then (1 - w) ^ 2 else (1 - w) * (1 - w ^ 2)
+  else rs15EulerFactor E p
+
+/-- The part of `G(1; n, 1)` outside `B`, in increasing prime order. -/
+noncomputable def rs15TwistedG (E : ShortEllipticCurve) (B : Finset ℕ) (n : ℕ) : ℝ :=
+  Filter.limUnder Filter.atTop fun M : ℕ =>
+    ∏ p ∈ Nat.primesLE M \ B, rs15TwistedFactor E n p
+
+/-- Radziwiłł–Soundararajan (2015), Propositions 1 and 2 at `v = 1`, §10.2 (34)–(35).
+The real auxiliary symmetric-square function needs continuity and nonvanishing at one
+and positivity to its right. Finite factor witnesses describe products and need not
+identify canonical parameters. Lean derives the positivity of both leading constants. -/
 structure RS15ProgressionInput (E : ShortEllipticCurve) (B : Finset ℕ) (N₀ : ℕ)
     (κ a : ℤ) (Φ : SmoothWeight) (Lval : ℤ → ℝ) where
   hB_prime : ∀ p ∈ B, p.Prime
@@ -669,6 +712,8 @@ structure RS15ProgressionInput (E : ShortEllipticCurve) (B : Finset ℕ) (N₀ :
     (L_a_half : ℂ) = ∏ p ∈ S_a,
       ((1 - α p / (Real.sqrt (p : ℝ) : ℂ)) * (1 - β p / (Real.sqrt (p : ℝ) : ℂ)))⁻¹
   G_bad : ℝ
+  -- The symmetric-square factor may be taken incomplete at primes dividing N₀.
+  -- In that convention the inverse factors there have parameters (0, 0).
   G_bad_factors : ∃ (α β : ℕ → ℂ),
     (∀ p ∈ B, ‖α p‖ ≤ 1 ∧ ‖β p‖ ≤ 1 ∧
       ((α p).im = 0 ∧ (β p).im = 0 ∨ β p = starRingEnd ℂ (α p))) ∧
@@ -695,7 +740,8 @@ structure RS15ProgressionInput (E : ShortEllipticCurve) (B : Finset ℕ) (N₀ :
       (∀ p ∈ B, ¬ p ∣ n) → (n : ℝ) ≤ X ^ (1 / 3 : ℝ) →
       |(∑ d ∈ coprimeProgFinset N₀ κ a X,
           Φ.Φ ((κ : ℝ) * (d : ℝ) / X) * Lval d * (chiQuad d n : ℝ)) -
-        c1 * X * (∏ p ∈ n.primeFactors, rs15LocalRatio E p (n.factorization p))| ≤
+        (2 / (N₀ : ℝ)) * (∫ t in (0 : ℝ)..3, Φ.Φ t) *
+          L_a_half * L_sym2 1 * (G_bad * (rs15TwistedG E B n * rs15SquarefreeCoeff E n)) * X| ≤
           C_ε * X ^ ((7 / 8 : ℝ) + ε) * (n : ℝ) ^ (3 / 8 : ℝ)
 
 namespace RS15ProgressionInput
@@ -1006,70 +1052,114 @@ lemma hc1 {E : ShortEllipticCurve} {B : Finset ℕ} {N₀ : ℕ} {κ a : ℤ}
 
 end RS15ProgressionInput
 
-/-- Cited analytic inputs for the elliptic-curve RH upper bound (Proposition 3.1):
-- Elliptic-curve Riemann hypothesis `[OAI386RH]` (Thm 1.1): all nontrivial zeros of
-  `L(E_d, s + 1/2)` have `Re(ρ) = 1/2` (`ρ_k = 1/2 + i γ_k`);
-- Local Satake parameters `α_p, β_p` of `E_d` with `‖α_p‖, ‖β_p‖ ≤ 1`, trace `a_p χ_d(p)` and
-  determinant `χ_d(p)²` outside `B` (Silverman *AEC* Ch. V Thm 1.1; `[RS15]` §3);
-- Hadamard logarithmic-derivative identity on the real ray `s > 1/2` (Iwaniec–Kowalski 2004,
-  *Analytic Number Theory*, Prop. 5.7, p. 104);
-- Unintegrated Mellin explicit formula for the Riesz-1 weight `log(x / n)` (Soundararajan 2009,
-  *Ann. of Math.* 170, Lemma 1 & Prop., pp. 982–983; Chandee 2009, *Q. J. Math.* 60, Lemma 2.1 &
-  Thm 2.1, pp. 146–150; Iwaniec–Kowalski 2004, Thm 5.12, p. 109).
-The Hadamard integration bound, Mellin integration over `[s₀, ∞)`, zero absorption, Satake
-prime/prime-square identities, and prime-power truncation are all proved in Lean (`Prop31.lean`). -/
+/-- Real restriction in analytic normalization, with centre at one half. -/
+noncomputable def rayValue (F : ℂ → ℂ) (s : ℝ) : ℝ :=
+  (F ((s : ℂ) + 1 / 2)).re
+
+/-- Negative logarithmic derivative in analytic normalization. -/
+noncomputable def rayD (F : ℂ → ℂ) (s : ℝ) : ℝ :=
+  -(deriv (rayValue F) s / rayValue F s)
+
+/-- Data on the full ray, including twists with central vanishing. The open-ray
+zero exclusion is the real specialization of the elliptic-curve RH. -/
+structure EllipticRayInput (W : WeierstrassCurve ℚ) (v : ℝ) where
+  F : ℂ → ℂ
+  continuation : HasEllipticLContinuation W F
+  central : (F 1).re = v
+  rh : ∀ s : ℝ, 1 / 2 < s → F ((s : ℂ) + 1 / 2) ≠ 0
+
+/-- Local conductor exponents in a quadratic twist, Corbett (2019),
+equation (3) for degree two. The twisting character has conductor `|d|`. -/
+def TwistConductorAtPrimes (N : ℕ) (d : ℤ) (q : ℕ) : Prop :=
+  ∀ p : ℕ, p.Prime →
+    q.factorization p ≤ max (N.factorization p) (d.natAbs.factorization p) +
+      d.natAbs.factorization p
+
+/-- The archimedean scale evaluated at the supplied conductor parameter `q`. -/
+noncomputable def conductorScale (q : ℕ) : ℝ := Real.sqrt (q : ℝ) / (2 * Real.pi)
+
+/-- Equality on the right half-plane avoids evaluating the gamma factor at a pole.
+The sign is left open until the central value is known. -/
+def IsTwistCompletion (F Λ : ℂ → ℂ) (q : ℕ) : Prop :=
+  Differentiable ℂ Λ ∧ ((∀ z : ℂ, Λ (1 - z) = Λ z) ∨ (∀ z : ℂ, Λ (1 - z) = -Λ z)) ∧
+  ∀ z : ℂ, 0 < z.re → Λ z = Complex.exp (z * (Real.log (conductorScale q) : ℂ)) *
+    Complex.Gamma (z + 1 / 2) * F (z + 1 / 2)
+
+/-- A critical-line zero with ordinate `t`. The sequence of ordinates counts multiplicity. -/
+noncomputable def hadamardZero (t : ℝ) : ℂ := 1 / 2 + t * Complex.I
+
+/-- Raw genus-one expansion for the completion `F` on the closed ray.
+The ordinates describe the zeros of the entire completion, with multiplicities. -/
+structure HadamardExpansion (F : ℂ → ℂ) (γ : ℕ → ℝ) : Prop where
+  inv_sq : Summable (fun k : ℕ => 1 / ‖hadamardZero (γ k)‖ ^ 2)
+  expansion : ∃ b : ℂ, ∀ s : ℝ, 1 / 2 ≤ s →
+    logDeriv F (s : ℂ) = b + ∑' k : ℕ,
+      (1 / ((s : ℂ) - hadamardZero (γ k)) + 1 / hadamardZero (γ k))
+
+/-- Contribution of a completed zero with ordinate `t` on the critical line. -/
+noncomputable def mellinZeroTerm (x s t : ℝ) : ℂ :=
+  let z : ℂ := (1 / 2 : ℝ) + t * Complex.I - s
+  (x : ℂ) ^ z / z ^ 2
+
+/-- Contribution of the trivial zero at `-(2n + a)` for a real gamma shift `a`. -/
+noncomputable def mellinTrivialTerm (x s a : ℝ) (n : ℕ) : ℝ :=
+  x ^ (-(2 * (n : ℝ) + a) - s) / (2 * (n : ℝ) + a + s) ^ 2
+
+/-- The analytic negative logarithmic derivative in the normalized variable. -/
+noncomputable def complexD (F : ℂ → ℂ) : ℂ → ℂ :=
+  -logDeriv (fun z => F (z + 1 / 2))
+
+/-- Dirichlet coefficients of the normalized negative logarithmic derivative. -/
+noncomputable def complexSatakeCoeff (α β : ℕ → ℂ) (n : ℕ) : ℂ :=
+  open scoped Classical in
+  if IsPrimePow n then
+    let p := n.minFac
+    let k := n.factorization p
+    ((α p) ^ k + (β p) ^ k) * Real.log (p : ℝ)
+  else 0
+
+/-- Chandee (arXiv:0906.4177, Lemma 2.4) on the real ray for the normalized,
+uncompleted L-function, with `D = -L'/L` and zeros counted with multiplicity. -/
+def ComplexMellinIdentity (α β : ℕ → ℂ) (D : ℂ → ℂ) (γ : ℕ → ℝ) : Prop :=
+  ∀ x : ℝ, 2 ≤ x → ∀ s : ℝ, 1 / 2 < s → s ≠ 1 →
+    D (s : ℂ) =
+      (∑ n ∈ Finset.Icc 2 ⌊x⌋₊,
+        complexSatakeCoeff α β n * ((n : ℝ) ^ (-s) : ℝ) * Real.log (x / (n : ℝ))) / Real.log x +
+      (-deriv D (s : ℂ)) / Real.log x +
+      (∑' k : ℕ, mellinZeroTerm x s (γ k)) / Real.log x +
+      (Complex.ofReal (∑' n : ℕ, mellinTrivialTerm x s (1 / 2) n) +
+       Complex.ofReal (∑' n : ℕ, mellinTrivialTerm x s (3 / 2) n)) / Real.log x
+
+/-- Analytic inputs for Proposition 3.1. The completion uses a positive parameter `q`
+whose local bounds imply divisibility by `N * |d|²` for positive `N`. The zero ordinates in the Hadamard expansion and in
+Chandee's Lemma 2.4 are the same. All real-ray estimates are derived in the proof. -/
 structure EllipticRHExplicitInput (E : ShortEllipticCurve) (B : Finset ℕ) (N : ℕ)
     (dom : ℤ → Prop) (Lval : ℤ → ℝ) where
-  C_Γ : ℝ
-  C_M : ℝ
-  hCΓ : 0 ≤ C_Γ
-  hCM : 0 ≤ C_M
-  analytic_data : ∀ d : ℤ, Int.IsFundamentalDiscr d → dom d → 0 < Lval d →
-    ∃ (α β : ℕ → ℂ) (logL D_L D_L' : ℝ → ℝ) (γ : ℕ → ℝ),
-      -- Satake parameter bounds and good-prime trace/determinant (Hasse–Weil / [RS15] §3)
+  ray : ∀ d : ℤ, Int.IsFundamentalDiscr d → dom d →
+    EllipticRayInput (E.quadTwist d) (Lval d)
+  explicit_formula : ∀ (d : ℤ) (hd : Int.IsFundamentalDiscr d) (hdom : dom d), 0 < Lval d →
+    let F := (ray d hd hdom).F
+    ∃ (α β : ℕ → ℂ) (q : ℕ) (Λ : ℂ → ℂ) (γ : ℕ → ℝ),
       (∀ p : ℕ, p.Prime → ‖α p‖ ≤ 1 ∧ ‖β p‖ ≤ 1) ∧
       (∀ p : ℕ, p.Prime → p ∉ B →
         α p + β p = ((E.ap p * (chiQuad d p : ℝ) : ℝ) : ℂ) ∧
         α p * β p = (((chiQuad d p : ℝ) ^ 2 : ℝ) : ℂ)) ∧
-      -- Real-axis regularity and Dirichlet-series limits as s → ∞
-      logL (1 / 2) = Real.log (Lval d) ∧
-      ContinuousOn logL (Set.Ici (1 / 2 : ℝ)) ∧
-      (∀ s : ℝ, 1 / 2 < s → HasDerivAt logL (-D_L s) s) ∧
-      (∀ s : ℝ, 1 / 2 < s → HasDerivAt D_L (D_L' s) s) ∧
-      ContinuousOn D_L' (Set.Ioi (1 / 2 : ℝ)) ∧
-      Filter.Tendsto logL Filter.atTop (nhds 0) ∧
-      Filter.Tendsto D_L Filter.atTop (nhds 0) ∧
-      -- Hadamard product identity under [OAI386RH] Thm 1.1 (Iwaniec–Kowalski Prop. 5.7)
-      (∀ s : ℝ, 1 / 2 < s → Summable (fun k : ℕ => 1 / ((s - 1 / 2) ^ 2 + (γ k) ^ 2))) ∧
-      (∀ s : ℝ, 1 / 2 < s → s ≤ 1 / 2 + 1 / Real.log 2 →
-        |D_L s - (Real.log (Real.sqrt (N : ℝ) * (|d| : ℝ) / (2 * Real.pi)) -
-          ∑' k : ℕ, (s - 1 / 2) / ((s - 1 / 2) ^ 2 + (γ k) ^ 2))| ≤ C_Γ) ∧
-      -- Unintegrated Mellin explicit formula (Soundararajan 2009 Lemma 1 / Chandee 2009 Lemma 2.1)
-      (∀ x : ℝ, 2 ≤ x → ∀ s : ℝ, 1 / 2 < s →
-        |(∑ n ∈ Finset.Icc 2 ⌊x⌋₊,
-            satakeCoeff α β n * (n : ℝ) ^ (-s) * Real.log (x / (n : ℝ))) -
-          (D_L s * Real.log x + D_L' s)| ≤
-          (x : ℝ) ^ ((1 / 2 : ℝ) - s) * (∑' k : ℕ, 1 / ((s - 1 / 2) ^ 2 + (γ k) ^ 2)) +
-          C_M * (x : ℝ) ^ ((1 / 2 : ℝ) - s) * Real.log x)
+      0 < q ∧ TwistConductorAtPrimes N d q ∧ IsTwistCompletion F Λ q ∧
+      HadamardExpansion Λ γ ∧ ComplexMellinIdentity α β (complexD F) γ
 
-/-- The finite set of fundamental discriminants `d₀` whose prime divisors lie in `B`
-(with `2`-part in `{1, -4, 8, -8}`). Every fundamental discriminant `d` splits uniquely as
-`d = d₀ * d'` with `d₀` in this set and `d'` a fundamental discriminant coprime to `B`
-satisfying `d' ≡ 1 mod 4`. -/
+/-- Bounded set of fundamental discriminants with all prime divisors in `B`.
+For a finite set of primes containing 2, `fundamentalDiscr_decompose` produces a factor
+in this set and a fundamental complementary factor coprime to B and congruent to 1 modulo 4. -/
 noncomputable def badDiscFactors (B : Finset ℕ) : Finset ℤ :=
   open scoped Classical in
   let bound : ℤ := 8 * (∏ p ∈ B, (p : ℤ))
   (Finset.Icc (-bound) bound).filter fun d₀ =>
     Int.IsFundamentalDiscr d₀ ∧ ∀ p ∈ d₀.natAbs.primeFactors, p ∈ B
 
-/-- Complete package of external inputs (cited literature inputs together with five Section 2–3
-arithmetic/analytic sub-steps documented in `formalization.yaml`) for a rational elliptic curve `E`
-and its finitely many fixed twists `E_{d₀}` (`d₀` supported on `B`) used in Theorems 1.1 and 1.2.
-Each twist `E_{d₀}` carries its true conductor `N_twist d₀` (with `N_twist 1 = loc.N` and prime
-divisors contained in `loc.B`), its nonnegative central `L`-value family
-`Lval_twist d₀ d' = L((E_{d₀})_{d'}, 1)`, and its root-number family
-`rootNumber_twist d₀ d' = ε((E_{d₀})_{d'})` on fundamental discriminants `d'`,
-agreeing with `E_{d₀ * d'}` whenever `d'` is coprime to `loc.B` (`(E_{d₀})_{d'} ≅ E_{d₀ * d'}`). -/
+/-- The fixed twists use positive conductor parameters subject to the displayed
+normalization, local inequalities and progression laws. The intended specialization
+uses their conductors. Iterated twists use the root number at the product parameter.
+The central values are tied to the continued L-series by `rh_twist`. -/
 structure Paper207CitedInputs (E : ShortEllipticCurve) where
   bsd : RankZeroBSDInput E
   loc : LocalTwistArithmeticInput E bsd
@@ -1077,25 +1167,14 @@ structure Paper207CitedInputs (E : ShortEllipticCurve) where
   N_twist : ℤ → ℕ
   hN_twist_one : N_twist 1 = loc.N
   hN_twist_pos : ∀ d₀ ∈ badDiscFactors loc.B, 0 < N_twist d₀
-  hN_twist_B : ∀ d₀ ∈ badDiscFactors loc.B, ∀ p : ℕ, p.Prime → p ∣ N_twist d₀ → p ∈ loc.B
+  twist_conductor : ∀ d₀ ∈ badDiscFactors loc.B, TwistConductorAtPrimes loc.N d₀ (N_twist d₀)
   Lval_twist : ℤ → ℤ → ℝ
-  rootNumber_twist : ℤ → ℤ → ℤ
-  hLval_twist_one : ∀ d : ℤ, Int.IsFundamentalDiscr d →
-    Lval_twist 1 d = (bsd.LCont d 1).re
-  hLval_twist_nonneg : ∀ d₀ ∈ badDiscFactors loc.B, ∀ d' : ℤ, Int.IsFundamentalDiscr d' →
-    0 ≤ Lval_twist d₀ d'
-  hLval_twist_eq : ∀ d₀ ∈ badDiscFactors loc.B, ∀ d' : ℤ, Int.IsFundamentalDiscr d' →
-    (∀ p ∈ loc.B, ¬ p ∣ d'.natAbs) → Lval_twist d₀ d' = (bsd.LCont (d₀ * d') 1).re
-  hroot_twist_one : ∀ d : ℤ, Int.IsFundamentalDiscr d →
-    rootNumber_twist 1 d = bsd.rootNumber d
-  hroot_twist_eq : ∀ d₀ ∈ badDiscFactors loc.B, ∀ d' : ℤ, Int.IsFundamentalDiscr d' →
-    (∀ p ∈ loc.B, ¬ p ∣ d'.natAbs) → rootNumber_twist d₀ d' = bsd.rootNumber (d₀ * d')
   rs15 : ∀ (d₀ : ℤ), d₀ ∈ badDiscFactors loc.B → (hd₀_ne : d₀ ≠ 0) →
     let E' := E.twistCurve d₀ hd₀_ne
     let N₀ := Nat.lcm 8 (N_twist d₀)
     ∀ (κ a : ℤ), (κ = 1 ∨ κ = -1) → Nat.Coprime a.natAbs N₀ → a ≡ 1 [ZMOD 4] →
     (∀ d' : ℤ, Int.IsFundamentalDiscr d' → 0 < κ * d' → d' ≡ a [ZMOD (N₀ : ℤ)] →
-      rootNumber_twist d₀ d' = 1) →
+      bsd.rootNumber (d₀ * d') = 1) →
     ∀ Φ : SmoothWeight,
       RS15ProgressionInput E' loc.B N₀ κ a Φ (Lval_twist d₀)
   rh_twist : ∀ (d₀ : ℤ), d₀ ∈ badDiscFactors loc.B → (hd₀_ne : d₀ ≠ 0) →
@@ -1104,7 +1183,7 @@ structure Paper207CitedInputs (E : ShortEllipticCurve) where
   twist_rootNumber : ∀ (d₀ : ℤ), d₀ ∈ badDiscFactors loc.B →
     ∃ eps_d0 : ℤ, (eps_d0 = 1 ∨ eps_d0 = -1) ∧
       ∀ d' : ℤ, Int.IsFundamentalDiscr d' → Nat.Coprime d'.natAbs (2 * N_twist d₀) →
-        rootNumber_twist d₀ d' =
+        bsd.rootNumber (d₀ * d') =
           eps_d0 * (if d' < 0 then -1 else 1) * kroneckerNat d' (N_twist d₀)
 
 end ShaTwistTails

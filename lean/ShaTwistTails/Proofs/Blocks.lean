@@ -1,7 +1,5 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
@@ -21,11 +19,11 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 
 Combines `BlockWeights`, `BlockTiltCF`, `BandlimitedBump`, and the exact Gaussian Fourier
 transform to prove all four parts of Lemma 4.1 (`lem_4_1_independent_proof`):
-1. `δ`-uniform normalizer asymptotics `∏_{i ≤ n} Z_i ≍ exp(H_n Ψ_λ(u))`;
+1. `δ`-uniform two-sided normalizer bounds `∏_{i ≤ n} Z_i ≍ exp(H_n Ψ_λ(u))`;
 2. `δ`-uniform unweighted and tilted exponential moments for `exp(A (|P_i| + D_i))`;
 3. `δ`-uniform unit-interval anti-concentration `E_r[W^{[n]} 1_{|S^{[n]}-y| ≤ 1}] ≤ CU / √H`;
-4. Local CLT `\eqref{eq:localclt}` for any real function `F` with continuous compactly supported
-   Fourier transform `h` on `[-T, T]`.
+4. Local CLT `\eqref{eq:localclt}` for real functions `F` given pointwise by the inverse
+   Fourier integral of a kernel `h` continuous on `[-T, T]`.
 -/
 
 @[expose] public section
@@ -794,7 +792,7 @@ theorem lem_4_1_independent_proof (E : ShortEllipticCurve) (B : Finset ℕ)
   obtain ⟨C_cf1, hCcf1_pos, hdecay1⟩ := block1_expCF_decay E B h2B hhasse hcp primes hK (by norm_num : (0 : ℝ) < 1)
   obtain ⟨C_1mom, hC1m_pos, h1mom_all⟩ := hpart2 1 (by norm_num)
   obtain ⟨C_clt, hCclt_pos, hclt1⟩ := block1_expCF_clt E B h2B hhasse hcp primes hK
-  -- δ-uniform constant CU for Part 3 using bumpF (supported in [-1, 1] with ‖bumpHat‖ ≤ 16 π)
+  -- δ-uniform constant CU for Part 3 using bumpF with frequencies in [-1, 1] and ‖bumpHat‖ ≤ 16 π there
   let CU : ℝ := 8 * C_cf1 * Real.sqrt (4 * Real.pi) + 400
   refine ⟨δ₀, cZ, CZ, CU, hδ0_pos, hcZ_pos, hcZ_le, by positivity, ?_, hpart2, ?_⟩
   · -- Parts 1 and 3 combined

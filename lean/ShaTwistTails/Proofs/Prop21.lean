@@ -1,10 +1,9 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
+public import ShaTwistTails.Proofs.RSProduct
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Factorization.Basic
 
@@ -438,6 +437,13 @@ theorem prop_2_1_transfer_proof (E : ShortEllipticCurve) (B : Finset ℕ)
     have hn_le : (n : ℝ) ≤ X ^ (1 / 3 : ℝ) := by
       exact le_trans hnX (Real.rpow_le_rpow_of_exponent_le hX1 (by norm_num))
     have h2 := hprop2 X hX n hn hnB hn_le
+    have main_eq :
+        (2 / (N₀ : ℝ)) * (∫ t in (0 : ℝ)..3, Φ.Φ t) * rs.L_a_half * rs.L_sym2 1 *
+          (rs.G_bad * (rs15TwistedG E B n * rs15SquarefreeCoeff E n)) * X =
+        rs.c1 * X * (∏ p ∈ n.primeFactors, rs15LocalRatio E p (n.factorization p)) := by
+      rw [rs15TwistedG_mul_rs15SquarefreeCoeff rs.G_good_tendsto hhasse hn hnB, rs.c1_eq]
+      ring
+    rw [main_eq] at h2
     rw [indepMonomialExp_one E h2B hhasse hnB]
     have havg : progAvg N₀ κ a Φ (rs.c1 * X) X Lval 1 (fun d => (chiQuad d n : ℝ)) -
         (∏ p ∈ n.primeFactors, rs15LocalRatio E p (n.factorization p)) =

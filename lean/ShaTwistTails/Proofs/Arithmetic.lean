@@ -1,10 +1,14 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
+public import ShaTwistTails.Proofs.Kummer
+public import ShaTwistTails.Proofs.LocalFactors
+public import ShaTwistTails.Proofs.Period
+public import ShaTwistTails.Proofs.Torsion
+public import ShaTwistTails.Proofs.SymSquare
+public import ShaTwistTails.Proofs.PrimeCount
 public import ShaTwistTails.Proofs.PsiCalculus
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Data.ZMod.Basic
@@ -195,16 +199,16 @@ lemma period_scaling_of_loc (E : ShortEllipticCurve) (bsd : RankZeroBSDInput E)
   have hΔ₀_ne : Δ₀ ≠ 0 := Int.natAbs_ne_zero.mpr E.hΔ
   have h2Δ_ne : 2 * Δ₀ ≠ 0 := mul_ne_zero (by norm_num) hΔ₀_ne
   have h2Δ_ge1 : 1 ≤ 2 * Δ₀ := Nat.one_le_iff_ne_zero.mpr h2Δ_ne
-  let c_Ω : ℝ := min loc.omega_pos loc.omega_neg
-  let C_Ω : ℝ := ((2 * Δ₀ : ℕ) : ℝ) * max loc.omega_pos loc.omega_neg
-  have hc_pos : 0 < c_Ω := lt_min loc.homega_pos loc.homega_neg
-  have hmax_ge : c_Ω ≤ max loc.omega_pos loc.omega_neg :=
+  let c_Ω : ℝ := min (E.naivePeriod 1) (E.naivePeriod (-1))
+  let C_Ω : ℝ := ((2 * Δ₀ : ℕ) : ℝ) * max (E.naivePeriod 1) (E.naivePeriod (-1))
+  have hc_pos : 0 < c_Ω := lt_min loc.raw_period_eq.signPeriods_pos.1 loc.raw_period_eq.signPeriods_pos.2
+  have hmax_ge : c_Ω ≤ max (E.naivePeriod 1) (E.naivePeriod (-1)) :=
     le_trans (min_le_left _ _) (le_max_left _ _)
   have hcC : c_Ω ≤ C_Ω := by
     dsimp only [C_Ω]
     have h1 : (1 : ℝ) ≤ ((2 * Δ₀ : ℕ) : ℝ) := by exact_mod_cast h2Δ_ge1
-    calc c_Ω ≤ max loc.omega_pos loc.omega_neg := hmax_ge
-      _ ≤ ((2 * Δ₀ : ℕ) : ℝ) * max loc.omega_pos loc.omega_neg :=
+    calc c_Ω ≤ max (E.naivePeriod 1) (E.naivePeriod (-1)) := hmax_ge
+      _ ≤ ((2 * Δ₀ : ℕ) : ℝ) * max (E.naivePeriod 1) (E.naivePeriod (-1)) :=
           le_mul_of_one_le_left (le_trans hc_pos.le hmax_ge) h1
   refine ⟨c_Ω, C_Ω, hc_pos, hcC, ?_⟩
   intro d hd
@@ -270,17 +274,17 @@ lemma period_scaling_of_loc (E : ShortEllipticCurve) (bsd : RankZeroBSDInput E)
   have hu_le : (u : ℝ) ≤ ((2 * Δ₀ : ℕ) : ℝ) := by
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero h2Δ_ne) hu_dvd
   have hprod_eq : Real.sqrt (|d| : ℝ) * bsd.realPeriod d =
-      (u : ℝ) * (if 0 < d then loc.omega_pos else loc.omega_neg) := by
-    rw [loc.period_eq d hd, mul_comm, div_mul_cancel₀ _ hsqrt_ne]
+      (u : ℝ) * (if 0 < d then (E.naivePeriod 1) else (E.naivePeriod (-1))) := by
+    rw [loc.raw_period_eq.period_eq d hd, mul_comm, div_mul_cancel₀ _ hsqrt_ne]
   rw [hprod_eq]
-  have hω_lo : c_Ω ≤ (if 0 < d then loc.omega_pos else loc.omega_neg) := by
+  have hω_lo : c_Ω ≤ (if 0 < d then (E.naivePeriod 1) else (E.naivePeriod (-1))) := by
     split_ifs <;> [exact min_le_left _ _; exact min_le_right _ _]
-  have hω_hi : (if 0 < d then loc.omega_pos else loc.omega_neg) ≤ max loc.omega_pos loc.omega_neg := by
+  have hω_hi : (if 0 < d then (E.naivePeriod 1) else (E.naivePeriod (-1))) ≤ max (E.naivePeriod 1) (E.naivePeriod (-1)) := by
     split_ifs <;> [exact le_max_left _ _; exact le_max_right _ _]
   have hu1_r : (1 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu1
   constructor
-  · calc c_Ω ≤ (if 0 < d then loc.omega_pos else loc.omega_neg) := hω_lo
-      _ ≤ (u : ℝ) * (if 0 < d then loc.omega_pos else loc.omega_neg) :=
+  · calc c_Ω ≤ (if 0 < d then (E.naivePeriod 1) else (E.naivePeriod (-1))) := hω_lo
+      _ ≤ (u : ℝ) * (if 0 < d then (E.naivePeriod 1) else (E.naivePeriod (-1))) :=
           le_mul_of_one_le_left (le_trans hc_pos.le hω_lo) hu1_r
   · exact mul_le_mul hu_le hω_hi (le_trans hc_pos.le hω_lo) (by positivity)
 
@@ -297,7 +301,7 @@ lemma tamagawa_factorization_of_loc (E : ShortEllipticCurve) (bsd : RankZeroBSDI
   have hM_pos : 0 < M :=
     mul_pos (by norm_num) (Finset.prod_pos fun p hp => pow_pos (loc.B_prime p hp).pos 2)
   haveI : NeZero M := ⟨hM_pos.ne'⟩
-  obtain ⟨c_bad, hc_bad_pos, htam⟩ := loc.tamagawa_local
+  obtain ⟨c_bad, hc_bad_pos, htam⟩ := loc.local_factors.tamagawa_local
   let C_nat : ℕ := Finset.univ.sup c_bad
   have hC_ge1 : 1 ≤ C_nat := le_trans (hc_bad_pos 0) (Finset.le_sup (f := c_bad) (Finset.mem_univ 0))
   have h2B : 2 ∈ loc.B :=
@@ -493,7 +497,7 @@ theorem eq_ar_prime_sum_ap (E : ShortEllipticCurve) (B : Finset ℕ)
   obtain ⟨C_π, hCπ, hpi⟩ := primes.chebyshev_pi
   obtain ⟨C_m1, hCm1, hm1⟩ := primes.mertens_first
   obtain ⟨C_m2, hCm2, hm2⟩ := primes.mertens_second
-  obtain ⟨C_sym, hCsym, hsym⟩ := primes.sym2_euler_log
+  obtain ⟨C_sym, hCsym, hsym⟩ := primes.sym2_product.sym2_euler_log primes.hasse_bound
   have hlog3 : 0 < Real.log 3 := Real.log_pos (by norm_num)
   let CB : ℝ := ∑ p ∈ B, (1 : ℝ) / (p : ℝ)
   have hCB_nn : 0 ≤ CB := Finset.sum_nonneg fun _ _ => by positivity

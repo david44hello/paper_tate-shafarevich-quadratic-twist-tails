@@ -1,7 +1,5 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
@@ -24,7 +22,8 @@ Proves both parts of Lemma 5.1 (`lem_5_1_localized_transfer_proof`):
 2. Lower window bound `\eqref{eq:lowerwindow}`:
    for fixed `C₁ > 0` and sufficiently small `δ ≤ δ₁(C₁)`, there exist `W ≥ 1`, `c_low > 0`
    such that for `|y - H_j Ψ_λ'(u)| ≤ C₁ √H`,
-   `∫_{G_j ∩ {|S_j - y| ≤ W}} exp(u S_j - r P_j) dν_r ≥ c_low exp(H_j Ψ_λ(u)) / √H`.
+   `∫_{G_j ∩ {|S_j - y| ≤ W}} exp(u S_j - r P_j) dν_r ≥ c_low exp(H_j Ψ_λ(u)) / √H`,
+   where S and P denote the full prefix sums through j.
 -/
 
 @[expose] public section

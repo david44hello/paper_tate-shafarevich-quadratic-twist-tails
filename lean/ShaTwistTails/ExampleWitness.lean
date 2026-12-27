@@ -1,11 +1,11 @@
-/-
-Copyright (C) Dave Goel 2026--now.
-Licensed under the Apache License 2.0; see LICENSE.
--/
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Modified from the version 1 formalization. Earlier material retains its Apache-2.0 grant.
 module
 
 public import ShaTwistTails.Defs
 public import ShaTwistTails.Proofs.PsiCalculus
+public import ShaTwistTails.Proofs.LocalFactors
+public import ShaTwistTails.Proofs.RSProduct
 
 /-!
 # Concrete non-vacuity and consistency witnesses for the core definitions
@@ -18,9 +18,8 @@ we kernel-verify:
 - `congruentNumberCurve_galoisDensity`: `δ_4 = 1, δ_1 = 0, δ_2 = 0` (since `X³ - X` splits
   completely over `ℚ`);
 - `prob0_sum_eq_one` and `prob0_nonneg`;
-- Consistency of `N_twist 1 = 32` and `N_twist 8 = 64` for `rootNumber_coprime` and
-  `twist_rootNumber` at the concrete positive-L-value twists `d = 1, 17, -3` (base curve) and
-  `d = 1, 5, 13, 41` (twist `d₀ = 8`), confirming the `d₀ = 8` conductor fix.
+- Seven character signs at the supplied conductors 32 and 64 and supplied signs +1.
+  The calculation does not prove the conductor values or central positivity.
 -/
 
 @[expose] public section
@@ -105,7 +104,7 @@ theorem congruentNumberCurve_galoisDensity :
   obtain ⟨hd1, hd2, _, hsum⟩ := ShaTwistTails.Proofs.galoisDensity_props_proof congruentNumberCurve
   refine ⟨h4, by linarith, by linarith⟩
 
-/-- Explicit consistency check for `N_twist 1 = 32` and `N_twist 8 = 64` on `y² = x³ - x`:
+/-- Character calculations at the supplied conductor values and signs for `y² = x³ - x`:
 at `N = 32` (`d₀ = 1`, `epsE = 1`) the root-number formula gives `+1` at `d = 1, 17, -3`;
 at `N_twist 8 = 64` (`d₀ = 8`, `eps_8 = 1`) it gives `+1` at `d = 1, 5, 13, 41`. -/
 theorem congruentNumberCurve_rootNumber_consistent :
@@ -133,5 +132,44 @@ theorem congruentNumberCurve_momentExponent (a b : ℝ) :
   unfold momentExponent
   rw [h4, h1, h2]
   ring
+
+-- The monomial index 45 = 3² · 5 tests all three local branches and the squarefree coefficient.
+theorem rs15_example_45 (E : ShortEllipticCurve) :
+    rs15SquarefreeCoeff E 45 = E.ap 5 * Real.sqrt (1 / 5) ∧
+    rs15TwistedFactor E 45 3 = 16 / 27 ∧
+    rs15TwistedFactor E 45 5 = 16 / 25 ∧
+    rs15TwistedFactor E 45 7 = rs15EulerFactor E 7 := by
+  have hf : Nat.primeFactorsList 45 = [3, 3, 5] := by
+    have h := Nat.primeFactorsList_unique (n := 45) (l := [3, 3, 5]) (by decide) (by decide)
+    exact h.symm.eq_of_sortedLE (Nat.primeFactorsList_sorted _) (by decide)
+  have hpf : Nat.primeFactors 45 = {3, 5} := by rw [Nat.primeFactors, hf]; decide
+  have h3 : Nat.factorization 45 3 = 2 := by rw [← Nat.primeFactorsList_count_eq, hf]; decide
+  have h5 : Nat.factorization 45 5 = 1 := by rw [← Nat.primeFactorsList_count_eq, hf]; decide
+  norm_num [rs15SquarefreeCoeff, rs15TwistedFactor, hpf, h3, h5, Nat.odd_iff]
+
+-- The fundamental discriminant -120 is divisible by both primes in B, and by 5.
+-- The scaling unit -120 / 5 reduces to 1.
+theorem tamagawa_example_neg120 {E : ShortEllipticCurve} {bsd : RankZeroBSDInput E}
+    (h : RawTamagawaInput E bsd {2, 3}) :
+    ∃ a : ℕ, 0 < a ∧ bsd.tamagawaProd (-120) = a * E.cp 5 := by
+  have hd : Int.IsFundamentalDiscr (-120) := by
+    rw [show (-120 : ℤ) = 4 * (-30) by decide, Int.isFundamentalDiscr_four_mul,
+      ← Int.squarefree_natAbs]
+    change Squarefree (2 * 3 * 5 : ℕ) ∧ _
+    rw [Nat.squarefree_mul (by decide), Nat.squarefree_mul (by decide)]
+    exact ⟨⟨⟨(Nat.prime_iff.mp Nat.prime_two).squarefree,
+      (Nat.prime_iff.mp Nat.prime_three).squarefree⟩,
+      (Nat.prime_iff.mp Nat.prime_five).squarefree⟩, by decide⟩
+  obtain ⟨f, hpos, heq⟩ := h.tamagawa_local
+  refine ⟨f (-120 : ℤ), hpos _, ?_⟩
+  have hs : (-120 : ℤ).natAbs.primeFactors \ {2, 3} = {5} := by
+    rw [show (-120 : ℤ).natAbs = 2 ^ 3 * 3 * 5 by decide,
+      Nat.primeFactors_mul (by decide) (by decide), Nat.primeFactors_mul (by decide) (by decide),
+      Nat.primeFactors_prime_pow (by decide) Nat.prime_two, Nat.prime_three.primeFactors,
+      Nat.prime_five.primeFactors]
+    decide
+  have hu : (((-120 : ℤ) / 5 : ℤ) : ZMod 5) = 1 := by decide
+  rw [heq _ hd, hs, Finset.prod_singleton, ShortEllipticCurve.cp]
+  simp only [Nat.cast_ofNat, Int.cast_mul, Int.cast_pow, hu, one_pow, one_mul]
 
 end ShaTwistTails.Example
